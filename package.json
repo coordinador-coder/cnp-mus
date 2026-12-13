@@ -1,0 +1,6 @@
+{
+  "name": "cnp-mus",
+  "private": true,
+  "scripts": { "test": "node --test",
+    "version": "node scripts/actualizar-version.js" }
+}

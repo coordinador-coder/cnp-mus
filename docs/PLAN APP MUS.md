@@ -90,7 +90,7 @@ tests/*.test.js
 - Crear: `js/almacen.js` y `tests/almacen.test.js`, adaptados del bingo.
 
 **Interfaces:**
-- Produce: `crearAlmacen(storage) -> { guardar(torneo) -> {ok, error?}, cargar() -> torneo|null, instantaneas() -> [{t, torneo}], archivar(torneo) -> {ok}, leerArchivo() -> torneo[] }`, con las claves `cnp-mus-actual`, `cnp-mus-hist` y `cnp-mus-archivo`. Un torneo es válido si `parejas`, `partidas` y `registro` son arrays.
+- Produce: `crearAlmacen(storage) -> { guardar(torneo) -> {ok, error?}, cargar() -> torneo|null, instantaneas() -> [{t, torneo}], archivar(torneo) -> {ok}, leerArchivo() -> [{t, torneo}] }`, con las claves `cnp-mus-actual`, `cnp-mus-hist` y `cnp-mus-archivo`. Un torneo es válido si `parejas`, `partidas` y `registro` son arrays.
 - Produce: `window.CNP_PRECACHE = { VERSION, HUELLA, ARCHIVOS }` y una caché con el prefijo `cnp-mus-`.
 
 - [ ] **Paso 1:** `git init -b main` en `C:\Users\coordinador\cnp-mus`. Copiar los archivos citados y cambiar `bingo` por `mus` en claves, nombres de caché, textos y `package.json` (`"name": "cnp-mus"`). Quitar de `sw.js` la lista `NO_FATALES` del audio y de tesseract.

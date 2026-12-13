@@ -5,14 +5,15 @@
 (function (g) {
   'use strict';
   g.CNP_PRECACHE = {
-    VERSION: 5,
-    HUELLA: 'f74d2c8ca7f9',
+    VERSION: 6,
+    HUELLA: '5151e4c260c0',
     ARCHIVOS: [
       'assets/icono-192.png',
       'assets/icono-512.png',
       'assets/logo.png',
       'css/comun.css',
       'js/almacen.js',
+      'js/nucleo/avance.js',
       'js/nucleo/cuadro.js',
       'js/nucleo/socios.js',
       'js/nucleo/torneo.js',

@@ -83,7 +83,7 @@ tests/*.test.js
 
 ---
 
-### Tarea 1: Esqueleto copiado del bingo
+### Task 1 (Tarea 1): Esqueleto copiado del bingo
 
 **Archivos:**
 - Crear: `C:\Users\coordinador\cnp-mus\` con `package.json`, `.gitignore`, `css/comun.css`, `assets/` (logo e iconos), `vendor/qrcode.js`, `vendor/supabase.js`, `vendor/LICENCIAS.txt`, `js/registro-sw.js`, `sw.js`, `precache.js`, `scripts/*.js` y `tests/pwa.test.js`. Todo se copia del bingo y se adapta.
@@ -99,7 +99,7 @@ tests/*.test.js
 - [ ] **Paso 4:** `npm run version`, luego `npm test`. Resultado: todo PASS (también `pwa.test.js`: cada archivo publicado está en `ARCHIVOS`).
 - [ ] **Paso 5:** Commit «Esqueleto del mus a partir del bingo».
 
-### Tarea 2: Socios (núcleo)
+### Task 2 (Tarea 2): Socios (núcleo)
 
 **Archivos:** crear `js/nucleo/socios.js` y `tests/socios.test.js`.
 
@@ -127,7 +127,7 @@ tests/*.test.js
 - [ ] **Paso 4:** `node --test tests/socios.test.js`. Resultado: PASS.
 - [ ] **Paso 5:** Commit.
 
-### Tarea 3: Cuadro y sorteo (núcleo)
+### Task 3 (Tarea 3): Cuadro y sorteo (núcleo)
 
 **Archivos:** crear `js/nucleo/cuadro.js` y `tests/cuadro.test.js`.
 
@@ -160,7 +160,7 @@ tests/*.test.js
 - [ ] **Paso 4:** ejecutar las pruebas. Resultado: PASS.
 - [ ] **Paso 5:** Commit.
 
-### Tarea 4: Torneo, inscripción y sorteo (reductor)
+### Task 4 (Tarea 4): Torneo, inscripción y sorteo (reductor)
 
 **Archivos:** crear `js/nucleo/torneo.js` y `tests/torneo.test.js`.
 
@@ -192,7 +192,7 @@ tests/*.test.js
 - [ ] **Paso 4:** ejecutar las pruebas. Resultado: PASS.
 - [ ] **Paso 5:** Commit.
 
-### Tarea 5: Resultados, mesas, retiradas y correcciones
+### Task 5 (Tarea 5): Resultados, mesas, retiradas y correcciones
 
 **Archivos:** crear `js/nucleo/avance.js` y `tests/avance.test.js`.
 
@@ -225,7 +225,7 @@ tests/*.test.js
 - [ ] **Paso 4:** `npm test`. Resultado: PASS.
 - [ ] **Paso 5:** Commit.
 
-### Tarea 6: Vista pública y estado de cada pareja
+### Task 6 (Tarea 6): Vista pública y estado de cada pareja
 
 **Archivos:** crear `js/nucleo/publica.js` y `tests/publica.test.js`.
 
@@ -245,7 +245,7 @@ tests/*.test.js
   - Una pareja con partida jugable da `juega` con mesa y rival. Una pareja que espera da `descansa` con `espera`. Una perdedora de la previa con consolación pendiente da `cuadro:'consolacion'`. Una perdedora en la consolación (o directa que pierde) da `eliminada`. Tras la final: `campeona` y `subcampeona`.
 - [ ] **Paso 2:** ejecutar las pruebas. Resultado: FAIL. **Paso 3:** implementar. **Paso 4:** PASS. **Paso 5:** commit.
 
-### Tarea 7: Excel, lista de socios local, respaldo y resumen
+### Task 7 (Tarea 7): Excel, lista de socios local, respaldo y resumen
 
 **Archivos:**
 - Crear: `vendor/xlsx.full.min.js` (SheetJS CE desde `https://cdn.sheetjs.com/`, con la versión y la licencia Apache-2.0 en `LICENCIAS.txt`).
@@ -265,7 +265,7 @@ tests/*.test.js
 - [ ] **Paso 2:** ejecutar las pruebas. Resultado: FAIL. **Paso 3:** implementar. **Paso 4:** PASS. **Paso 5:** commit.
 - **Cuando Jon mande el Excel de muestra de Nubapp:** añadir sus encabezados a la prueba de `detectarColumnas`, ajustar los sinónimos si hace falta y hacer commit.
 
-### Tarea 8: Pantalla de control
+### Task 8 (Tarea 8): Pantalla de control
 
 **Archivos:** crear `index.html`, `css/control.css`, `js/control.js` y `js/canal.js` (copiado del bingo, con `NOMBRE_VENTANA = 'cnp-mus-bar'` y `abrirBar()` que abre `bar.html`).
 
@@ -309,7 +309,7 @@ tests/*.test.js
   - Resultado: el estado se conserva, no hay errores en la consola y se hace una captura.
 - [ ] **Paso 9:** `npm run version`, `npm test` PASS y commit.
 
-### Tarea 9: Pantalla del bar y página «Mi pareja»
+### Task 9 (Tarea 9): Pantalla del bar y página «Mi pareja»
 
 **Archivos:** crear `bar.html`, `css/bar.css`, `js/bar.js`, `movil.html`, `css/movil.css`, `js/movil.js` y `assets/aviso.wav`. Pruebas en `tests/movil.test.js`.
 
@@ -339,7 +339,7 @@ tests/*.test.js
 - [ ] **Paso 5: Verificación en el navegador** (pantalla del bar en ensayo; móvil con el espejo de prueba de la tarea 10) y captura.
 - [ ] **Paso 6:** `npm run version`, `npm test` y commit.
 
-### Tarea 10: Espejo en Supabase
+### Task 10 (Tarea 10): Espejo en Supabase
 
 **Archivos:** crear `js/espejo.js` (adaptado del bingo, sin anuncios), `config.js` y `supabase/esquema.sql`. Pruebas en `tests/espejo.test.js`.
 
@@ -353,7 +353,7 @@ tests/*.test.js
 - [ ] **Paso 5:** Probar de extremo a extremo: control en ensayo con sesión de operador → la fila `actual` cambia → `movil.html` local se actualiza. Comprobar con `execute_sql` que el JSON de la fila no contiene `numSocio`.
 - [ ] **Paso 6:** `npm run version`, `npm test` y commit.
 
-### Tarea 11: QR, publicación, copia a S: y lista de ensayo
+### Task 11 (Tarea 11): QR, publicación, copia a S: y lista de ensayo
 
 **Archivos:** crear `qr.html`, `js/qr.js` (del bingo; QR imprimible a A4 «Sigue el mus en tu móvil») y `LEEME.txt`. Crear `docs/LISTA DE ENSAYO.md` y copiar el diseño y el plan a `docs/`.
 

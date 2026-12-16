@@ -5,16 +5,19 @@
 (function (g) {
   'use strict';
   g.CNP_PRECACHE = {
-    VERSION: 9,
-    HUELLA: '3fcf0e55af48',
+    VERSION: 10,
+    HUELLA: '4ab00efcd62b',
     ARCHIVOS: [
       'assets/icono-192.png',
       'assets/icono-512.png',
       'assets/logo.png',
       'css/comun.css',
+      'js/almacen-socios.js',
       'js/almacen.js',
+      'js/excel.js',
       'js/nucleo/avance.js',
       'js/nucleo/cuadro.js',
+      'js/nucleo/exportar.js',
       'js/nucleo/publica.js',
       'js/nucleo/socios.js',
       'js/nucleo/torneo.js',
@@ -22,7 +25,8 @@
       'precache.js',
       'vendor/LICENCIAS.txt',
       'vendor/qrcode.js',
-      'vendor/supabase.js'
+      'vendor/supabase.js',
+      'vendor/xlsx.full.min.js'
     ],
   };
   g.CNP_PRECACHE.CACHE = 'cnp-mus-v' + g.CNP_PRECACHE.VERSION;

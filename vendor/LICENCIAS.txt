@@ -2,6 +2,9 @@ Librerías de terceros copiadas en vendor/ (sin CDN: se sirven desde aquí).
 
 vendor/supabase.js — @supabase/supabase-js 2.120.0, dist/umd/supabase.js (npm). Licencia MIT.
 vendor/qrcode.js — qrcode-generator 2.0.4 (Kazuhiko Arase), dist/qrcode.js (npm). Licencia MIT.
+vendor/xlsx.full.min.js — SheetJS Community Edition (xlsx) 0.20.3, package/dist/xlsx.full.min.js. Licencia Apache-2.0.
+  Origen: https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js
+  sha256: cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41
 
 ================ @supabase/supabase-js ================
 MIT License

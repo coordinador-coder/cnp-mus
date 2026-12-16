@@ -194,3 +194,29 @@ test('esCambioAjeno detecta cambios del torneo hechos por otra ventana', () => {
   assert.strictEqual(esCambioAjeno({ key: 'cnp-mus-actual', storageArea: {} }, area), false);
   assert.strictEqual(esCambioAjeno(null, area), false);
 });
+
+test('ensayo: con el prefijo, guardar, archivar y borrar no tocan nada de lo real', () => {
+  const { conPrefijo, PREFIJO_ENSAYO } = require('../js/almacen.js');
+  const { crearAlmacenSocios } = require('../js/almacen-socios.js');
+  const st = falso();
+  crearAlmacen(st).guardar(torneoCon(2, 'real'));
+  crearAlmacenSocios(st).guardar([{ nombre: 'A', apellidos: 'B', numSocio: '1' }]);
+  const antes = new Map(st.d);
+  const pre = conPrefijo(st, PREFIJO_ENSAYO);
+  const e = crearAlmacen(pre);
+  assert.strictEqual(e.cargar(), null);
+  e.guardar(torneoCon(1, 'ens'));
+  crearAlmacenSocios(pre).guardar([{ nombre: 'X', apellidos: 'Y', numSocio: '2' }]);
+  assert.strictEqual(e.archivar(e.cargar()).ok, true);
+  crearAlmacenSocios(pre).borrar();
+  for (const [k, v] of antes) assert.strictEqual(st.d.get(k), v, k);
+  assert.ok([...st.d.keys()].filter((k) => !antes.has(k)).every((k) => k.startsWith('ensayo-')));
+});
+
+test('esCambioAjeno distingue el ensayo del torneo real', () => {
+  const area = {};
+  const ev = { key: 'ensayo-cnp-mus-actual', storageArea: area };
+  assert.strictEqual(esCambioAjeno(ev, area), false);
+  assert.strictEqual(esCambioAjeno(ev, area, 'ensayo-'), true);
+  assert.strictEqual(esCambioAjeno({ key: 'cnp-mus-actual', storageArea: area }, area, 'ensayo-'), false);
+});

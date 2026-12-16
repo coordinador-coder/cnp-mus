@@ -84,3 +84,21 @@ test('el service worker registra con updateViaCache none, usa la caché cnp-mus-
   assert.ok(sw.includes("'cnp-mus-'"));
   assert.ok(!/NO_FATALES|tesseract|audio|bingo/i.test(sw), 'sw.js no debe tener restos del bingo');
 });
+
+test('sin internet, abrir la raíz «./» sirve index.html desde la caché', async () => {
+  const oyentes = {};
+  const self = {
+    CNP_PRECACHE: sandbox.CNP_PRECACHE,
+    location: new URL('https://ejemplo.test/cnp-mus/sw.js'),
+    addEventListener: (tipo, fn) => { oyentes[tipo] = fn; },
+  };
+  const cache = { match: async (r) => (r === 'index.html' ? 'INICIO' : undefined) };
+  const sinRed = async () => { throw new Error('sin red'); };
+  new Function('self', 'importScripts', 'caches', 'fetch', fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8'))(
+    self, () => {}, { open: async () => cache }, sinRed);
+  const pedir = (url, mode) => new Promise((res, rej) => oyentes.fetch({
+    request: { method: 'GET', url, mode }, respondWith: (p) => p.then(res, rej) }));
+  assert.strictEqual(await pedir('https://ejemplo.test/cnp-mus/', 'navigate'), 'INICIO');
+  assert.strictEqual(await pedir('https://ejemplo.test/cnp-mus/?x=1', 'navigate'), 'INICIO');
+  await assert.rejects(pedir('https://ejemplo.test/cnp-mus/js/no-esta.js', 'no-cors'));
+});

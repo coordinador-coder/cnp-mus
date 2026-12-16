@@ -146,3 +146,8 @@ test('mejorDePorDefecto', () => {
   assert.strictEqual(C.mejorDePorDefecto('principal', 'previa'), 3);
   assert.strictEqual(C.mejorDePorDefecto('consolacion', 'final'), 3);
 });
+
+test('más de 63 parejas: mensaje claro; con 63 funciona', () => {
+  assert.throws(() => C.generarSorteo(nums(64), mulberry32(1)), { message: 'Máximo 63 parejas' });
+  assert.strictEqual(principal(C.generarSorteo(nums(63), mulberry32(1))).length, 62);
+});

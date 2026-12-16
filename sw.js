@@ -31,7 +31,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   e.respondWith(
     caches.open(CACHE).then(async (c) => {
-      const guardado = await c.match(req, { ignoreSearch: true });
+      // La raíz («./») no está en la caché con ese nombre: es index.html, también sin internet.
+      const esRaiz = req.mode === 'navigate' && url.pathname === new URL('./', self.location.href).pathname;
+      const guardado = await c.match(esRaiz ? 'index.html' : req, { ignoreSearch: true });
       if (guardado) return guardado;
       try {
         return await fetch(req);

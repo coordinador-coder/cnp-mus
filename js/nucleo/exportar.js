@@ -71,9 +71,19 @@
     return '\uFEFF' + filas.map((f) => f.map(campo).join(';')).join('\r\n') + '\r\n';
   }
 
-  // Misma regla de forma que el almacén: objeto con `parejas`, `partidas` y `registro` como listas.
-  const esTorneo = (t) => !!t && typeof t === 'object' && !Array.isArray(t)
-    && Array.isArray(t.parejas) && Array.isArray(t.partidas) && Array.isArray(t.registro);
+  const FASES = ['inscripcion', 'juego', 'terminado'];
+  const esObjeto = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const esPartida = (p) => esObjeto(p) && typeof p.id === 'string' && !!p.id;
+  const esPareja = (p) => esObjeto(p) && Number.isInteger(p.num) && Array.isArray(p.miembros) && p.miembros.every(esObjeto);
+
+  // Más estricta que la del almacén: un archivo de fuera puede venir a medias o tocado a mano.
+  const esTorneo = (t) => esObjeto(t)
+    && Array.isArray(t.parejas) && t.parejas.every(esPareja)
+    && Array.isArray(t.partidas) && t.partidas.every(esPartida)
+    && Array.isArray(t.registro)
+    && esObjeto(t.config) && Number.isInteger(t.config.mesas) && t.config.mesas >= 1
+    && esObjeto(t.mejorDe) && FASES.includes(t.fase)
+    && (t.propuesta == null || (esObjeto(t.propuesta) && Array.isArray(t.propuesta.partidas) && t.propuesta.partidas.every(esPartida)));
 
   function leerRespaldo(texto) {
     if (typeof texto !== 'string' || !texto.trim()) return { ok: false, error: 'El archivo está vacío.' };
@@ -82,6 +92,9 @@
       return { ok: false, error: 'El archivo no es un respaldo válido.' };
     }
     if (!esTorneo(d)) return { ok: false, error: 'El archivo no es un respaldo del torneo de mus.' };
+    // Sin contador (o atrasado), la siguiente pareja repetiría número.
+    const siguiente = d.parejas.reduce((m, p) => Math.max(m, p.num), 0) + 1;
+    if (!Number.isInteger(d.siguienteNum) || d.siguienteNum < siguiente) d.siguienteNum = siguiente;
     return { ok: true, torneo: d };
   }
 

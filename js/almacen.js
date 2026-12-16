@@ -126,15 +126,26 @@
     return { guardar, cargar, instantaneas, archivar, leerArchivo };
   }
 
-  // ¿Este evento «storage» indica que OTRA ventana ha cambiado el torneo guardado?
-  // (key null = el navegador vació todo el almacenamiento).
-  function esCambioAjeno(ev, storage) {
-    if (!ev || typeof ev !== 'object') return false;
-    if (storage && ev.storageArea && ev.storageArea !== storage) return false;
-    return ev.key === CLAVE_ACTUAL || ev.key === null;
+  // El mismo almacenamiento con todas las claves prefijadas: el modo ensayo usa 'ensayo-' y así
+  // no puede leer, pisar ni archivar nada del torneo real ni de la lista de socios real.
+  const PREFIJO_ENSAYO = 'ensayo-';
+  function conPrefijo(storage, prefijo) {
+    return {
+      getItem: (k) => storage.getItem(prefijo + k),
+      setItem: (k, v) => storage.setItem(prefijo + k, v),
+      removeItem: (k) => storage.removeItem(prefijo + k),
+    };
   }
 
-  const api = { crearAlmacen, esCambioAjeno };
+  // ¿Este evento «storage» indica que OTRA ventana ha cambiado el torneo guardado?
+  // (key null = el navegador vació todo el almacenamiento). `prefijo`: el del modo en que está esta ventana.
+  function esCambioAjeno(ev, storage, prefijo = '') {
+    if (!ev || typeof ev !== 'object') return false;
+    if (storage && ev.storageArea && ev.storageArea !== storage) return false;
+    return ev.key === prefijo + CLAVE_ACTUAL || ev.key === null;
+  }
+
+  const api = { crearAlmacen, esCambioAjeno, conPrefijo, PREFIJO_ENSAYO };
   if (typeof module !== 'undefined') module.exports = api;
   if (typeof window !== 'undefined') window.Mus = Object.assign(window.Mus || {}, api);
 })();

@@ -211,3 +211,14 @@ test('cambiar las parejas invalida la propuesta', () => {
   t = T.aplicar(t, { tipo: 'INSCRIBIR_PAREJA', miembros: par(20), t: 2 }).torneo;
   assert.strictEqual(t.propuesta, null);
 });
+
+test('PROPONER_SORTEO con 64 parejas: error y no excepción', () => {
+  const { crearTorneo, aplicar } = require('../js/nucleo/torneo.js');
+  let t = crearTorneo({ modo: 'real', ahora: 1 });
+  for (let i = 0; i < 64; i++) {
+    t = aplicar(t, { tipo: 'INSCRIBIR_PAREJA', t: 1, miembros: [{ nombre: 'A', apellidos: 'B' }, { nombre: 'C', apellidos: 'D' }] }).torneo;
+  }
+  const r = aplicar(t, { tipo: 'PROPONER_SORTEO', rng: () => 0.1, t: 2 });
+  assert.strictEqual(r.error, 'Máximo 63 parejas');
+  assert.strictEqual(r.torneo, t);
+});

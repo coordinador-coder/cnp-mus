@@ -73,8 +73,12 @@
     return { partidas: out, primeraTanda };
   }
 
+  // Las rondas con nombre llegan hasta 32 parejas: con 64 o más no hay cuadro.
+  const MAX_PAREJAS = 63;
+
   // Sorteo completo: cuadro principal y, si hay 2 o más perdedoras de la primera tanda, consolación.
   function generarSorteo(nums, rng) {
+    if (nums.length > MAX_PAREJAS) throw new Error('Máximo ' + MAX_PAREJAS + ' parejas');
     const huecos = barajar(nums, rng).map((num) => ({ pareja: num }));
     const principal = montarCuadro('principal', huecos);
     const semillas = principal.primeraTanda.map((p) => ({ de: p.id, toma: 'perdedora' }));
@@ -88,7 +92,7 @@
     return cuadro === 'principal' && (ronda === 'semifinal' || ronda === 'final') ? 5 : 3;
   }
 
-  const api = { planCuadro, nombreRonda, generarSorteo, mejorDePorDefecto };
+  const api = { MAX_PAREJAS, planCuadro, nombreRonda, generarSorteo, mejorDePorDefecto };
   if (typeof module !== 'undefined') module.exports = api;
   if (typeof window !== 'undefined') window.Mus = Object.assign(window.Mus || {}, api);
 })();

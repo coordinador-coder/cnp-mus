@@ -71,3 +71,34 @@ test('leerRespaldo: ida y vuelta y rechazos', () => {
   }
   assert.strictEqual(E.leerRespaldo(undefined).ok, false);
 });
+
+test('leerRespaldo: rechaza un torneo con la forma a medias', () => {
+  const casos = {
+    'sin config': (t) => { delete t.config; },
+    'config lista': (t) => { t.config = []; },
+    'sin mesas': (t) => { t.config = {}; },
+    'sin mejorDe': (t) => { delete t.mejorDe; },
+    'mejorDe null': (t) => { t.mejorDe = null; },
+    'sin fase': (t) => { delete t.fase; },
+    'fase desconocida': (t) => { t.fase = 'otra'; },
+    'pareja null': (t) => { t.parejas[0] = null; },
+    'pareja sin num': (t) => { delete t.parejas[0].num; },
+    'pareja sin miembros': (t) => { delete t.parejas[0].miembros; },
+    'partida texto': (t) => { t.partidas[0] = 'x'; },
+    'partida sin id': (t) => { delete t.partidas[0].id; },
+    'propuesta rota': (t) => { t.propuesta = { partidas: [null] }; },
+  };
+  for (const [nombre, romper] of Object.entries(casos)) {
+    const t = terminado(4);
+    romper(t);
+    const r = E.leerRespaldo(JSON.stringify(t));
+    assert.strictEqual(r.ok, false, nombre);
+    assert.ok(r.error, nombre);
+  }
+});
+
+test('leerRespaldo: repone el contador de parejas si falta', () => {
+  const t = terminado(4);
+  delete t.siguienteNum;
+  assert.strictEqual(E.leerRespaldo(JSON.stringify(t)).torneo.siguienteNum, 5);
+});

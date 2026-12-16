@@ -111,6 +111,7 @@
     PROPONER_SORTEO(s, a) {
       const f = enInscripcion(s); if (f) return f;
       if (s.parejas.length < 2) return { error: 'Hacen falta al menos 2 parejas para sortear' };
+      if (s.parejas.length > cuadro.MAX_PAREJAS) return { error: 'Máximo ' + cuadro.MAX_PAREJAS + ' parejas' };
       if (typeof a.rng !== 'function') return { error: 'Falta el generador del sorteo' };
       const partidas = cuadro.generarSorteo(s.parejas.map((p) => p.num), a.rng);
       s.propuesta = { partidas };

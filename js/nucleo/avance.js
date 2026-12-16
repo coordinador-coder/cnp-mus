@@ -141,7 +141,7 @@
     },
 
     RETIRAR_PAREJA(s, a) {
-      if (s.fase !== 'juego') return { error: 'Solo se puede retirar una pareja durante el juego' };
+      if (s.fase !== 'juego' && s.fase !== 'terminado') return { error: 'Solo se puede retirar una pareja con el torneo en juego' };
       const pa = s.parejas.find((x) => x.num === a.num);
       if (!pa) return { error: 'No existe la pareja ' + a.num };
       if (pa.retirada) return { error: 'La pareja ' + a.num + ' ya está retirada' };

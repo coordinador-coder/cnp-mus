@@ -277,3 +277,18 @@ test('retiradas en cadena: semifinal y final se resuelven solas, sin mesa', () =
   assert.strictEqual(P(t, 'P-final-1').mesa, null);
   assert.strictEqual(A.campeones(t, 'principal').subcampeona, x);
 });
+
+test('retirada en fase terminado: la consolación pendiente se resuelve sola', () => {
+  let t = sorteado(4);
+  t = apuntar(t, 'P-semifinal-1').torneo;
+  t = apuntar(t, 'P-semifinal-2').torneo;
+  t = apuntar(t, 'P-final-1').torneo;
+  assert.strictEqual(t.fase, 'terminado');
+  const [c, d] = lados(t, 'C-final-1');
+  const r = T.aplicar(t, { tipo: 'RETIRAR_PAREJA', num: c, t: 60 });
+  assert.strictEqual(r.error, null);
+  t = r.torneo;
+  assert.deepStrictEqual(P(t, 'C-final-1').resultado, { ganadora: d, juegos: null, retirada: true, t: 60 });
+  assert.strictEqual(t.fase, 'terminado');
+  assert.deepStrictEqual(A.campeones(t, 'consolacion'), { campeona: d, subcampeona: c });
+});

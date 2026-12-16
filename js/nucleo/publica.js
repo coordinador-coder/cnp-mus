@@ -74,7 +74,11 @@
     const pareja = v.parejas.find((p) => p.num === num);
     if (!pareja) return null;
     if (v.fase === 'inscripcion') return { tipo: 'sin-sorteo' };
-    if (pareja.retirada) return { tipo: 'eliminada' };
+
+    // Un título se conserva aunque la pareja se retire después de su final.
+    const titulo = tituloPareja(v, num);
+    if (titulo) return titulo;
+    if (pareja.retirada) return eliminada(v, num);
 
     const nombresDe = (n) => {
       const p = v.parejas.find((x) => x.num === n);
@@ -100,14 +104,28 @@
       if (p.mesa != null) e.mesa = p.mesa;
       return e;
     }
+    return eliminada(v, num);
+  }
+
+  function tituloPareja(v, num) {
     for (const cuadro of ['principal', 'consolacion']) {
       const c = v.campeones && v.campeones[cuadro];
       if (!c) continue;
-      const fin = v.partidas.find((p) => p.cuadro === cuadro && p.ronda === 'final');
-      if (c.campeona === num) return { tipo: 'campeona', cuadro, ronda: fin ? fin.ronda : 'final' };
-      if (c.subcampeona === num) return { tipo: 'subcampeona', cuadro, ronda: fin ? fin.ronda : 'final' };
+      if (c.campeona === num) return { tipo: 'campeona', cuadro, ronda: 'final' };
+      if (c.subcampeona === num) return { tipo: 'subcampeona', cuadro, ronda: 'final' };
     }
-    return { tipo: 'eliminada' };
+    return null;
+  }
+
+  // Eliminada: cuadro y ronda de su última partida jugada (la consolación va por delante);
+  // si no ha jugado (retirada antes de empezar), la de su partida pendiente, o null.
+  function eliminada(v, num) {
+    const suyas = v.partidas.filter((p) => p.a === num || p.b === num);
+    const ultima = (lista) => (lista.length ? lista[lista.length - 1] : null);
+    const jugadas = suyas.filter((p) => p.resultado);
+    const p = ultima(jugadas.filter((x) => x.cuadro === 'consolacion')) || ultima(jugadas) ||
+      ultima(suyas.filter((x) => x.cuadro === 'consolacion')) || ultima(suyas);
+    return { tipo: 'eliminada', cuadro: p ? p.cuadro : null, ronda: p ? p.ronda : null };
   }
 
   // ¿Debe sonar el aviso en el móvil? Solo con datos frescos y cuando empieza una partida

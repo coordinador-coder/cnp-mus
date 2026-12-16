@@ -51,12 +51,34 @@ function jugarTodo(t) {
 }
 
 test('privacidad: la vista no contiene datos privados en ninguna fase', () => {
-  const prohibidos = ['98765', 'ARRAIZA', 'numSocio', 'apellidos', '"socio"', 'registro', 'propuesta'];
-  const fases = [conParejas(5), propuesto(5), sorteado(5), jugarTodo(sorteado(5))];
-  assert.strictEqual(fases[3].fase, 'terminado');
+  const conRetirada = T.aplicar(sorteado(5), { tipo: 'RETIRAR_PAREJA', num: 1, t: 9 }).torneo;
+  const fases = [conParejas(5), propuesto(5), sorteado(5), conRetirada, jugarTodo(sorteado(5))];
+  assert.strictEqual(fases[4].fase, 'terminado');
+  assert.ok(fases[1].propuesta);
   for (const t of fases) {
+    const crudo = JSON.stringify(t);
+    const numeros = t.parejas.flatMap((p) => p.miembros.map((m) => m.numSocio)).filter((n) => n !== null);
+    assert.ok(numeros.length > 0);
+    for (const n of numeros) assert.ok(crudo.includes(n), 'el torneo debe contener ' + n);
+    assert.ok(/arraiza/i.test(crudo));
     const s = JSON.stringify(V.vistaPublica(t));
-    for (const x of prohibidos) assert.ok(!s.includes(x), 'filtra ' + x + ' en fase ' + t.fase);
+    for (const n of numeros) assert.ok(!s.includes(n), 'filtra el socio ' + n + ' en fase ' + t.fase);
+    for (const x of ['arraiza', 'numsocio', 'apellidos', 'socio', 'registro', 'propuesta', 'config']) {
+      assert.ok(!s.toLowerCase().includes(x), 'filtra ' + x + ' en fase ' + t.fase);
+    }
+    const v = JSON.parse(s);
+    const claves = (o) => Object.keys(o).sort();
+    assert.deepStrictEqual(claves(v), ['campeones', 'fase', 'modo', 'parejas', 'partidas']);
+    assert.deepStrictEqual(claves(v.campeones), ['consolacion', 'principal']);
+    for (const c of Object.values(v.campeones)) if (c) assert.deepStrictEqual(claves(c), ['campeona', 'subcampeona']);
+    for (const p of v.parejas) assert.deepStrictEqual(claves(p), ['nombres', 'num', 'retirada']);
+    const base = ['a', 'b', 'cuadro', 'id', 'mejorDe', 'mesa', 'resultado', 'ronda'];
+    const permitidas = [base, base.concat('origenA'), base.concat('origenB'), base.concat('origenA', 'origenB')]
+      .map((k) => k.slice().sort().join());
+    for (const p of v.partidas) {
+      assert.ok(permitidas.includes(claves(p).join()), 'claves de partida: ' + claves(p));
+      if (p.resultado) assert.deepStrictEqual(claves(p.resultado), ['ganadora', 'juegos', 'retirada']);
+    }
   }
 });
 
@@ -86,7 +108,6 @@ test('origen sin mesa usa ronda y número', () => {
   const textos = sf.flatMap((p) => [p.origenA, p.origenB]).filter(Boolean);
   assert.ok(textos.some((x) => /^Ganadora de (la mesa \d+|previa 1)$/.test(x)), textos.join('|'));
   // con 1 sola mesa, la previa no deja mesa libre: sigue teniendo mesa 1; fuerzo origen sin mesa
-  t = T.aplicar(sorteado(5), { tipo: 'CAMBIAR_MESAS', n: 1, t: 3 }).torneo;
   t = T.aplicar(propuestoConMesas(4, 1), { tipo: 'CONFIRMAR_SORTEO', t: 2 }).torneo;
   const fin = V.vistaPublica(t).partidas.find((p) => p.id === 'P-final-1');
   assert.strictEqual(fin.origenA, 'Ganadora de la mesa 1');
@@ -109,10 +130,9 @@ test('estado: juega, descansa, esperando mesa', () => {
   const directa = sf.a === null ? sf.b : sf.a;
   const ed = V.estadoPareja(v, directa);
   assert.strictEqual(ed.tipo, 'descansa');
-  assert.ok(/^Ganadora de/.test(ed.espera));
+  assert.ok(/^Ganadora de (la mesa \d+|previa 1)$/.test(ed.espera), ed.espera);
+  assert.strictEqual(ed.espera, sf.a === null ? sf.origenA : sf.origenB);
   assert.strictEqual(V.estadoPareja(v, 999), null);
-  const e1 = V.estadoPareja(V.vistaPublica(T.aplicar(sorteado(5), { tipo: 'CAMBIAR_MESAS', n: 1, t: 3 }).torneo), a);
-  assert.ok(['juega', 'esperando-mesa'].includes(e1.tipo));
 });
 
 test('estado: esperando mesa cuando no hay mesa libre', () => {
@@ -142,7 +162,7 @@ test('perdedora de la previa con consolación pendiente: cuadro consolacion', ()
   const e = V.estadoPareja(V.vistaPublica(t), perdedora);
   assert.strictEqual(e.tipo, 'descansa');
   assert.strictEqual(e.cuadro, 'consolacion');
-  assert.ok(/previa 2/.test(e.espera) || /mesa/.test(e.espera));
+  assert.strictEqual(e.espera, 'Perdedora de la mesa ' + P(t, 'P-previa-2').mesa);
   t = apuntar(t, 'P-previa-2', 0);
   const e2 = V.estadoPareja(V.vistaPublica(t), perdedora);
   assert.strictEqual(e2.tipo, 'juega');
@@ -185,6 +205,35 @@ test('pareja retirada: eliminada', () => {
   const v = V.vistaPublica(t);
   assert.strictEqual(v.parejas.find((p) => p.num === 1).retirada, true);
   assert.strictEqual(V.estadoPareja(v, 1).tipo, 'eliminada');
+});
+
+test('eliminada lleva cuadro y ronda de su última partida', () => {
+  let t = sorteado(8);
+  for (const p of t.partidas.filter((x) => x.cuadro === 'principal' && x.ronda === 'cuartos')) t = apuntar(t, p.id, 0);
+  t = apuntar(t, 'C-semifinal-1', 0);
+  const perd = lados(t, 'C-semifinal-1')[1];
+  const e = V.estadoPareja(V.vistaPublica(t), perd);
+  assert.deepStrictEqual([e.tipo, e.cuadro, e.ronda], ['eliminada', 'consolacion', 'semifinal']);
+  // retirada antes de jugar: cae a su partida pendiente
+  const r = T.aplicar(sorteado(8), { tipo: 'RETIRAR_PAREJA', num: 3, t: 5 }).torneo;
+  const er = V.estadoPareja(V.vistaPublica(r), 3);
+  assert.strictEqual(er.tipo, 'eliminada');
+  assert.ok(er.cuadro === 'principal' && er.ronda === 'cuartos', JSON.stringify(er));
+  // sin partida alguna: null
+  const solo = V.estadoPareja({ fase: 'juego', campeones: {}, partidas: [], parejas: [{ num: 1, nombres: [], retirada: true }] }, 1);
+  assert.deepStrictEqual(solo, { tipo: 'eliminada', cuadro: null, ronda: null });
+});
+
+test('el título se conserva si la pareja se retira después de la final', () => {
+  let t = jugarTodo(sorteado(4));
+  const fin = P(t, 'P-final-1');
+  const [a, b] = lados(t, 'P-final-1');
+  const perd = fin.resultado.ganadora === a ? b : a;
+  t = T.aplicar(t, { tipo: 'RETIRAR_PAREJA', num: fin.resultado.ganadora, t: 99 }).torneo;
+  t = T.aplicar(t, { tipo: 'RETIRAR_PAREJA', num: perd, t: 99 }).torneo;
+  const v = V.vistaPublica(t);
+  assert.strictEqual(V.estadoPareja(v, fin.resultado.ganadora).tipo, 'campeona');
+  assert.strictEqual(V.estadoPareja(v, perd).tipo, 'subcampeona');
 });
 
 test('debeAvisar', () => {

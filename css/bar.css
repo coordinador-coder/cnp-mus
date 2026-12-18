@@ -17,7 +17,7 @@ body { background: var(--azul-osc); color: var(--blanco); }
 .pantalla {
   height: 100vh; padding: 1.2vh 1.2vw; gap: 1.2vh 1vw;
   display: grid;
-  grid-template-columns: 1fr 24vw;
+  grid-template-columns: 1fr 21vw;
   grid-template-rows: 8vh minmax(0, 1fr) 30vh;
   grid-template-areas: "cab cab" "juego lado" "abajo abajo";
 }
@@ -54,7 +54,14 @@ body { background: var(--azul-osc); color: var(--blanco); }
 .info { display: flex; flex-direction: column; align-items: flex-end; text-align: right;
   font-size: max(15px, calc(21px * var(--escala))); color: var(--gris); white-space: nowrap; }
 .dos-columnas .info { display: none; }
-.dos-columnas .mesa { min-width: 100px; }
+.dos-columnas .mesa { min-width: 104px; align-self: stretch; background: var(--azul); border-radius: 8px 0 0 8px; }
+.dos-columnas .mesa-tit { display: none; }
+.dos-columnas .mesa-num { color: var(--blanco); line-height: 1; }
+.dos-columnas .partida { padding-top: 0; padding-bottom: 0; }
+/* Con muchas partidas a la vez, el cuadro de abajo cede sitio. */
+.pantalla.apretado { grid-template-rows: 8vh minmax(0, 1fr) 24vh; }
+.dos-columnas .pareja { font-size: max(20px, calc(28px * var(--escala))); }
+.dos-columnas .partida { gap: .6vw; }
 
 .aviso-grande { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2vh; }
 .gran-texto { font-size: calc(7vh * var(--escala)); font-weight: 800; }
@@ -83,9 +90,11 @@ body { background: var(--azul-osc); color: var(--blanco); }
 .ronda { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
 .ronda-tit { font-size: calc(20px * var(--escala)); font-weight: 700; text-align: center; opacity: .8; margin-bottom: .4vh; }
 .ronda-partidas { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 2px; min-height: 0; }
+.ronda.doble { flex-grow: 2; }
+.ronda.doble .ronda-partidas { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; gap: 3px .5vw; align-content: space-around; }
 .cruce { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .4vw;
   background: rgba(255,255,255,.1); border-radius: 6px; padding: 0 .5vw;
-  font-size: calc(19px * var(--escala)); line-height: 1.35; }
+  font-size: calc(22px * var(--escala)); line-height: 1.25; }
 .cruce-p { text-align: center; }
 .cruce-p.gana { color: var(--oro); font-weight: 800; }
 .cruce-m { font-size: .85em; opacity: .8; min-width: 3em; text-align: center; }

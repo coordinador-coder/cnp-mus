@@ -90,6 +90,7 @@
 
   function pintarInscripcion(v) {
     $('tit-juego').textContent = 'INSCRIPCIÓN ABIERTA';
+    $('pantalla').classList.remove('apretado');
     const caja = $('en-juego');
     caja.textContent = '';
     caja.className = 'en-juego aviso-grande';
@@ -107,6 +108,7 @@
 
     const camp = v.campeones && v.campeones.principal;
     if (!r.enJuego.length) {
+      $('pantalla').classList.remove('apretado');
       caja.className = 'en-juego aviso-grande';
       if (camp) {
         caja.append(h('div', 'gran-texto oro', '¡Campeones!'), h('div', 'gran-sub', textoPareja(v, camp.campeona)));
@@ -118,6 +120,7 @@
       }
     } else {
       caja.className = 'en-juego' + (r.enJuego.length > 7 ? ' dos-columnas' : '');
+      $('pantalla').classList.toggle('apretado', r.enJuego.length > 10);
       for (const p of r.enJuego) {
         const fila = h('div', 'partida' + (p.cuadro === 'consolacion' ? ' conso' : ''));
         const mesa = h('div', 'mesa');
@@ -168,9 +171,12 @@
       return;
     }
     for (const r of rondas) {
-      const col = h('div', 'ronda');
+      // Una ronda larga (la previa con 28 parejas tiene 12) va en dos subcolumnas para que quepa grande.
+      const doble = r.partidas.length > 6;
+      const col = h('div', 'ronda' + (doble ? ' doble' : ''));
       col.append(h('div', 'ronda-tit', NOMBRE_RONDA[r.ronda]));
       const cajas = h('div', 'ronda-partidas');
+      if (doble) cajas.style.gridTemplateRows = 'repeat(' + Math.ceil(r.partidas.length / 2) + ', minmax(0, 1fr))';
       for (const p of r.partidas) {
         const res = p.resultado;
         const c = h('div', 'cruce' + (res ? ' hecho' : (p.mesa != null && p.a != null && p.b != null ? ' jugando' : '')));
@@ -192,12 +198,16 @@
   }
 
   // Si algo no cabe, se reduce la letra (la mesa nunca baja de 64 px: lo fija el CSS).
+  // En «en juego» también se reduce un poco si algún nombre queda cortado con «…».
+  const cortado = (el) => [...el.querySelectorAll('.pareja')].some((p) => p.scrollWidth > p.clientWidth + 1);
   function ajustar() {
     for (const id of ['en-juego', 'esperan', 'cuadro']) {
       const el = $(id);
       let escala = 1;
       el.style.setProperty('--escala', '1');
-      while (escala > 0.55 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+      const noCabe = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 ||
+        (id === 'en-juego' && escala > 0.8 && cortado(el));
+      while (escala > 0.55 && noCabe()) {
         escala -= 0.05;
         el.style.setProperty('--escala', escala.toFixed(2));
       }

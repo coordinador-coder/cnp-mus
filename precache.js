@@ -5,8 +5,8 @@
 (function (g) {
   'use strict';
   g.CNP_PRECACHE = {
-    VERSION: 18,
-    HUELLA: '752ed609c5ab',
+    VERSION: 19,
+    HUELLA: '967d0b24f399',
     ARCHIVOS: [
       'assets/aviso.wav',
       'assets/icono-192.png',

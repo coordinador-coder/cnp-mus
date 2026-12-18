@@ -179,6 +179,7 @@
     guardarPareja(num);
     // Lo que ya se ve al elegir no hace sonar el aviso.
     antes = vista ? Mus.estadoPareja(vista, num) : null;
+    $('tarjeta').classList.remove('parpadea'); // el parpadeo era de la pareja anterior
     pintar();
     window.scrollTo(0, 0);
   }

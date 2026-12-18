@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<title>Mi pareja — Mus CNP</title>
+<link rel="icon" href="assets/icono-192.png">
+<link rel="stylesheet" href="css/comun.css">
+<link rel="stylesheet" href="css/movil.css">
+</head>
+<body>
+  <header class="cab">
+    <img class="logo" src="assets/logo.png" alt="">
+    <div class="marca"><b>Campeonato de Mus</b><span>Club Natación Pamplona</span></div>
+    <span id="marca-ensayo" class="ensayo" hidden>ENSAYO</span>
+  </header>
+
+  <div id="sin-conexion" class="sin-conexion" role="status" hidden></div>
+
+  <main>
+    <section id="espera" class="espera">
+      <p id="espera-texto">Conectando…</p>
+      <p class="nota">Esta página se actualiza sola. No hace falta recargar.</p>
+    </section>
+
+    <section id="elegir" hidden>
+      <h1 class="tit">¿Cuál es vuestra pareja?</h1>
+      <p class="nota">Toca vuestro número. El móvil lo recordará.</p>
+      <div id="rejilla" class="rejilla"></div>
+    </section>
+
+    <section id="mia" hidden>
+      <div class="mia-cab">
+        <div><b id="mia-num" class="num"></b><span id="mia-nombres"></span></div>
+        <button id="btn-cambiar" class="btn-secundario" type="button">Cambiar</button>
+      </div>
+      <button id="btn-avisos" class="btn-avisos" type="button">🔔 Activar avisos</button>
+      <p id="avisos-ok" class="avisos-ok" hidden>🔔 Avisos activados: deja esta página abierta.</p>
+
+      <div id="tarjeta" class="tarjeta" role="status" aria-live="polite"></div>
+
+      <div class="pestanas" role="tablist">
+        <button id="tab-principal" type="button" role="tab" aria-selected="true">Cuadro</button>
+        <button id="tab-consolacion" type="button" role="tab" aria-selected="false">Consolación</button>
+      </div>
+      <div id="cuadro" class="cuadro"></div>
+    </section>
+  </main>
+
+  <footer class="pie">Solo avisa con esta página abierta. Los resultados los apunta la organización.</footer>
+
+  <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="js/nucleo/publica.js"></script>
+  <script src="js/movil.js"></script>
+</body>
+</html>

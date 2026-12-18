@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mus CNP — Pantalla del bar</title>
+<link rel="icon" href="assets/icono-192.png">
+<link rel="stylesheet" href="css/comun.css">
+<link rel="stylesheet" href="css/bar.css">
+</head>
+<body>
+  <!-- Sin control (o antes del primer estado) -->
+  <section id="espera" class="espera">
+    <img class="espera-logo" src="assets/logo.png" alt="Club Natación Pamplona">
+    <h1 class="espera-titulo">Campeonato Relámpago de Mus</h1>
+    <p class="espera-club">Club Natación Pamplona</p>
+    <p id="espera-sub" class="espera-sub">Esperando a la pantalla de control…</p>
+  </section>
+
+  <main id="pantalla" class="pantalla" hidden>
+    <header class="cab">
+      <img class="cab-logo" src="assets/logo.png" alt="">
+      <div class="cab-texto"><b>Campeonato Relámpago de Mus</b><span>Club Natación Pamplona</span></div>
+    </header>
+
+    <section class="bloque juego" aria-label="Partidas en juego">
+      <h2 id="tit-juego" class="tit">EN JUEGO</h2>
+      <div id="en-juego" class="en-juego"></div>
+    </section>
+
+    <aside class="bloque lado" aria-label="Parejas que esperan">
+      <h2 class="tit">ESPERAN</h2>
+      <ul id="esperan" class="esperan"></ul>
+      <div id="qr" class="qr" hidden>
+        <div id="qr-img" class="qr-img"></div>
+        <div class="qr-txt">Mi pareja, en el móvil</div>
+      </div>
+    </aside>
+
+    <section class="bloque abajo" aria-label="Cuadro">
+      <h2 class="tit"><span id="tit-cuadro">CUADRO PRINCIPAL</span><small id="cuadro-alterna"></small></h2>
+      <div id="cuadro" class="cuadro"></div>
+    </section>
+  </main>
+
+  <div id="marca-ensayo" class="marca-ensayo" hidden>ENSAYO</div>
+  <button id="btn-completa" class="btn-completa" type="button" title="Pantalla completa (tecla F)">⛶ Pantalla completa</button>
+
+  <script src="js/registro-sw.js"></script>
+  <script src="config.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/canal.js"></script>
+  <script src="js/bar.js"></script>
+</body>
+</html>

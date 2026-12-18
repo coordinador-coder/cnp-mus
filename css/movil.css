@@ -1,0 +1,76 @@
+/* «Mi pareja»: móvil vertical. */
+body { background: var(--azul-palido); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; padding: 12px 14px 20px; max-width: 640px; width: 100%; margin: 0 auto; }
+
+.cab { display: flex; align-items: center; gap: 10px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+  background: var(--azul); color: var(--blanco); border-bottom: 4px solid var(--rojo); }
+.logo { width: 38px; height: 38px; }
+.marca { display: flex; flex-direction: column; line-height: 1.15; flex: 1; }
+.marca b { font-size: 18px; }
+.marca span { font-size: 13px; opacity: .85; }
+.ensayo { background: var(--rojo); color: var(--blanco); font-weight: 800; letter-spacing: .15em; padding: 4px 8px;
+  border-radius: 6px; box-shadow: 0 0 0 2px var(--blanco); font-size: 14px; }
+
+.sin-conexion { background: var(--naranja); color: var(--blanco); text-align: center; font-weight: 700; padding: 8px 12px;
+  position: sticky; top: 0; z-index: 5; }
+
+.espera { text-align: center; padding: 60px 10px; font-size: 20px; }
+.nota { color: var(--gris); font-size: 15px; }
+.tit { font-size: 24px; margin: 8px 0 2px; color: var(--azul-osc); }
+
+/* ---------- Elegir pareja ---------- */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.boton-pareja { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px;
+  background: var(--blanco); border: 2px solid var(--gris-claro); border-radius: 12px; color: var(--texto); min-height: 92px; }
+.boton-pareja.actual { border-color: var(--azul-claro); }
+.bp-num { font-size: 30px; font-weight: 800; color: var(--azul); }
+.bp-nombres { font-size: 12px; line-height: 1.2; color: var(--gris); text-align: center; }
+
+/* ---------- Mi pareja ---------- */
+.mia-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mia-cab div { display: flex; flex-direction: column; min-width: 0; }
+.mia-cab b { font-size: 22px; color: var(--azul-osc); }
+.mia-cab span { font-size: 14px; color: var(--gris); }
+.btn-secundario { background: var(--blanco); border: 2px solid var(--azul-claro); color: var(--azul); border-radius: 10px; padding: 8px 14px; font-weight: 600; }
+.btn-avisos { display: block; width: 100%; margin: 12px 0 0; padding: 14px; font-size: 19px; font-weight: 700;
+  background: var(--verde); color: var(--blanco); border: 0; border-radius: var(--radio); box-shadow: var(--sombra); }
+.avisos-ok { margin: 10px 0 0; color: var(--verde); font-weight: 600; font-size: 15px; }
+
+.tarjeta { margin-top: 14px; border-radius: 18px; padding: 22px 16px; text-align: center; box-shadow: var(--sombra);
+  background: var(--blanco); color: var(--texto); border: 4px solid var(--gris-claro); }
+.t-nota { display: inline-block; background: var(--naranja); color: var(--blanco); font-weight: 700; font-size: 14px;
+  padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+.t-titulo { font-size: 30px; font-weight: 800; letter-spacing: .02em; }
+.t-grande { font-size: 64px; font-weight: 900; line-height: 1.05; margin: 6px 0; }
+.t-linea { font-size: 19px; margin-top: 6px; }
+.tarjeta.juega { background: var(--verde); color: var(--blanco); border-color: var(--verde); }
+.tarjeta.juega .t-titulo { font-size: 36px; }
+.tarjeta.descansa { border-color: var(--azul-claro); }
+.tarjeta.eliminada { background: var(--gris-claro); }
+.tarjeta.campeona { background: var(--oro); border-color: var(--rojo); }
+.tarjeta.campeona .t-titulo { font-size: 40px; color: var(--rojo-osc); }
+.tarjeta.parpadea { animation: parpadeo .5s steps(2, jump-none) 10; }
+@keyframes parpadeo { 50% { background: var(--rojo); border-color: var(--rojo); color: var(--blanco); } }
+
+/* ---------- Cuadro ---------- */
+.pestanas { display: flex; gap: 6px; margin: 20px 0 8px; }
+.pestanas button { flex: 1; padding: 10px; font-weight: 700; font-size: 16px; border-radius: 10px;
+  border: 2px solid var(--azul); background: var(--blanco); color: var(--azul); }
+.pestanas button[aria-selected="true"] { background: var(--azul); color: var(--blanco); }
+.ronda h3 { margin: 16px 0 6px; font-size: 17px; color: var(--azul-osc); }
+.cruce { display: flex; align-items: stretch; background: var(--blanco); border-radius: 10px; margin-bottom: 6px;
+  border: 2px solid transparent; overflow: hidden; }
+.cruce.mia { border-color: var(--oro); }
+.c-cuerpo { flex: 1; min-width: 0; }
+.lado { display: flex; gap: 8px; padding: 5px 8px; font-size: 15px; align-items: baseline; }
+.lado + .lado { border-top: 1px solid var(--gris-claro); }
+.lado.gana { font-weight: 700; }
+.lado.gana .l-num { color: var(--verde); }
+.l-num { min-width: 1.8em; text-align: right; font-weight: 700; color: var(--azul); }
+.l-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l-nom.pendiente { color: var(--gris); font-style: italic; }
+.c-estado { display: flex; align-items: center; justify-content: center; min-width: 76px; padding: 0 6px;
+  background: var(--azul-palido); font-size: 14px; font-weight: 700; color: var(--azul-osc); text-align: center; }
+.c-estado.hecho { background: var(--verde-claro); color: var(--verde); }
+
+.pie { text-align: center; font-size: 13px; color: var(--gris); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }

@@ -202,3 +202,25 @@ test('el inicio de sesión no se cuelga: a los 15 s da un mensaje en español', 
   assert.strictEqual(r.ok, false);
   assert.match(r.error, /demasiado/);
 });
+
+test('espejo: tras publicar el ensayo con la casilla y volver al real, el real se envía enseguida (sin esperar al latido)', async (t) => {
+  t.mock.timers.enable(MOCK);
+  const f = libFalsa([]);
+  const e = crearEspejo();
+  e.iniciar({ url: 'u', clave: 'k', lib: f.lib });
+  f.entrarSesion();
+  const real = torneo('real');
+  e.publicar(real);
+  await avanzar(t, 1);
+  assert.strictEqual(f.filas.length, 1);
+  e.publicar(torneo('ensayo'));            // casilla apagada: se ignora
+  e.permitirEnsayo(true);                  // casilla activada: sale el ensayo
+  await avanzar(t, 400);
+  assert.strictEqual(f.filas.length, 2);
+  assert.strictEqual(f.filas[1].estado.modo, 'ensayo');
+  e.publicar(real);                        // vuelta al real, misma vista que antes
+  await avanzar(t, 400);
+  assert.strictEqual(f.filas.length, 3, 'el real debe enviarse sin esperar al latido');
+  assert.strictEqual(f.filas[2].estado.modo, 'real');
+  e.parar();
+});

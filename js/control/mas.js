@@ -124,7 +124,7 @@
       h('p', { class: 'nota', text: 'Con internet, el torneo se copia a la página del móvil («Mi pareja») para que cada pareja vea su mesa y su rival. Si se va internet, el torneo sigue igual aquí y en el bar.' }),
       linea, form,
       h('label', { class: 'casilla' }, casilla, 'Publicar también el ensayo'),
-      h('p', { class: 'nota', text: 'Solo para probar con móviles de verdad: los móviles mostrarán ENSAYO. Por defecto, el ensayo no se publica.' }));
+      h('p', { class: 'nota', text: 'Solo para probar con móviles de verdad: los móviles mostrarán ENSAYO. Por defecto, el ensayo no se publica. Al desmarcar la casilla, los móviles conservan los últimos datos del ensayo hasta que vuelvas al torneo real.' }));
     caja2._refrescar = () => {
       const { txt, clase } = textoMoviles();
       linea.textContent = txt;

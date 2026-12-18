@@ -63,6 +63,7 @@
       } catch (e) {
         return;
       }
+      ultimaVista = JSON.stringify(fila.estado); // lo que de verdad se envía (no lo último pedido)
       enVuelo = true;
       cambio = false;
       ultimoIntento = Date.now();

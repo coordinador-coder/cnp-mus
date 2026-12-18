@@ -288,8 +288,10 @@
     pintar();
   });
 
+  // Se pide siempre: sin control conocido, la petición va por el BroadcastChannel y la oye
+  // un control nuevo abierto en otra pestaña.
   function pedir() {
-    if (M.hayControl()) M.pedirEstado();
+    M.pedirEstado();
     pintar();
   }
 

@@ -123,7 +123,14 @@
     const r = almacen ? almacen.guardar(E.torneo) : { ok: false };
     E.guardado = { ok: r.ok, t: Date.now() };
   }
-  const enviar = () => M.enviarEstado(E.torneo);
+  // El espejo en Supabase (js/espejo.js) es opcional: si falta, el torneo funciona igual.
+  const espejo = M.espejo || { iniciar() { return false; }, publicar() {}, estado: () => 'no-disponible', ultimoOk: () => 0,
+    ultimoError: () => '', alCambiarEstado() {}, permitirEnsayo() {}, ensayoPermitido: () => false,
+    entrar: async () => ({ ok: false, error: 'El espejo no está disponible en este ordenador' }), salir: async () => {} };
+  const enviar = () => {
+    M.enviarEstado(E.torneo);
+    try { espejo.publicar(E.torneo); } catch (e) { /* el espejo nunca rompe el torneo */ }
+  };
 
   // Otra ventana de control ha cambiado el torneo guardado: esta no escribe hasta recargarse.
   const ERROR_VENTANA = 'Hay otra ventana de control abierta: pulsa «Usar esta ventana»';
@@ -224,6 +231,16 @@
     return parejas + ' · ' + enJuego + (enJuego === 1 ? ' partida en juego' : ' partidas en juego');
   }
 
+  // Pastilla de la cabecera: ¿llegan los datos a los móviles ahora mismo?
+  function pintarMoviles() {
+    const b = $('estado-moviles');
+    if (!b) return;
+    const e = espejo.estado();
+    const publicando = e === 'conectado' && (E.modo !== 'ensayo' || espejo.ensayoPermitido());
+    b.textContent = publicando ? 'Móviles: publicando' : 'Móviles: sin publicar';
+    b.className = 'estado-moviles' + (publicando ? ' activo' : e === 'sin-conexion' || e === 'sin-permiso' ? ' mal' : '');
+  }
+
   function pintarCabecera() {
     const ensayo = E.modo === 'ensayo';
     document.body.classList.toggle('ensayo', ensayo);
@@ -238,6 +255,7 @@
     $('aviso-guardado-texto').textContent = local
       ? 'No se ha podido guardar en el navegador. Lo que ves sigue aquí: descarga un respaldo ahora y no cierres esta ventana.'
       : 'Este navegador no deja guardar. Puedes seguir, pero descarga un respaldo a menudo y no cierres esta ventana.';
+    pintarMoviles();
     const conBar = M.hayBar();
     $('btn-bar').textContent = conBar ? 'Pantalla del bar abierta' : 'Abrir pantalla del bar';
     $('btn-bar').classList.toggle('conectado', conBar);
@@ -373,7 +391,7 @@
     E, $, h, boton, repintar, hora, nombresDe, pintar, avisar, confirmar, hayDialogo, botonMantener,
     pestana, alReiniciar: (fn) => alReiniciar.push(fn), ir, pestanaActiva: () => activa && activa.id,
     despachar, puedeEscribir, sustituirTorneo, nuevoTorneo, cambiarModo, abrirBar,
-    guardarSocios, borrarSocios, descargarRespaldo, descargarCSV,
+    guardarSocios, borrarSocios, descargarRespaldo, descargarCSV, espejo,
   };
 
   // ---------- Arranque (cuando ya se han cargado todas las pestañas) ----------
@@ -386,6 +404,11 @@
     });
 
     $('btn-bar').addEventListener('click', abrirBar);
+    $('estado-moviles').addEventListener('click', () => ir('mas'));
+    const CONFIG = window.CNP_CONFIG || {};
+    try { espejo.permitirEnsayo(sessionStorage.getItem('cnp-mus-publicar-ensayo') === '1'); } catch (e) { /* nada */ }
+    espejo.alCambiarEstado(() => { pintarCabecera(); if (activa && activa.id === 'mas') activa.pintar(); });
+    espejo.iniciar({ url: CONFIG.SUPABASE_URL, clave: CONFIG.SUPABASE_CLAVE });
     $('btn-salir-ensayo').addEventListener('click', () => cambiarModo('real'));
     $('btn-usar-ventana').addEventListener('click', () => location.reload());
     $('btn-respaldo-banner').addEventListener('click', descargarRespaldo);

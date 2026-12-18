@@ -23,6 +23,14 @@ body.ensayo #cabecera { background: linear-gradient(90deg, #7a3300, #b84a00); }
 .estado-guardado { font-size: 14px; padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
 .estado-guardado.ok { background: rgba(255, 255, 255, .14); }
 .estado-guardado.mal { background: var(--rojo); font-weight: 800; }
+.estado-moviles { font-size: 14px; padding: 4px 10px; border-radius: 8px; border: 0; white-space: nowrap; color: inherit; background: rgba(255, 255, 255, .14); cursor: pointer; }
+.estado-moviles.activo { background: var(--verde-claro); color: var(--verde); font-weight: 800; }
+.estado-moviles.mal { background: var(--rojo); color: #fff; font-weight: 800; }
+.estado-linea { font-weight: 700; }
+.estado-linea.activo { color: var(--verde); }
+.estado-linea.mal { color: var(--rojo-osc); }
+.casilla { display: flex; gap: 10px; align-items: center; font-size: 16px; font-weight: 600; }
+.casilla input { width: 22px; height: 22px; }
 .btn-cab {
   background: var(--blanco); color: var(--azul); border: 0; border-radius: 10px;
   padding: 8px 12px; font-weight: 700; font-size: 15px; white-space: nowrap;

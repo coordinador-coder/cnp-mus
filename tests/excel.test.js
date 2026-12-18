@@ -84,3 +84,38 @@ test('CSV conserva los ceros a la izquierda del número de socio', () => {
   const filas = leerExcel(ab(Buffer.from('Nº Socio;NOMBRE;APELLIDOS\r\n00123;Ana;X\r\n', 'utf8')));
   assert.strictEqual(filas[1][0], '00123');
 });
+
+// Forma exacta de la exportación de Nubapp («Informes»), con nombres inventados: una hoja «Sheet1»,
+// fila 0 con el título (saltos de línea y espacios) y una celda vacía, fila 1 con los títulos y, después,
+// el nombre completo EN MAYÚSCULAS («NOMBRE APELLIDO1 APELLIDO2») y el número de socio como NÚMERO.
+function nubapp(filasSocios) {
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['\n                                    Informes\n                        ', ''],
+    ['Nombre completo', 'Número de socio'],
+    ...filasSocios,
+  ]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  return ab(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
+}
+
+test('Nubapp: se carga sola, sin elegir columnas, y los nombres quedan bien escritos', () => {
+  const filas = leerExcel(nubapp([
+    ['IKER ZUBIRI ARANA', 13001],
+    ['AMAIA OCHOA DE ALDA', 207],
+    // Nombre compuesto: se parte por el primer espacio, así que queda nombre «Maria» y apellidos
+    // «Jose Lasa Etxeberria». Es lo esperado: el operador corrige el nombre público al inscribir.
+    ['MARIA JOSE LASA ETXEBERRIA', 9],
+  ]));
+  const cab = encontrarCabecera(filas);
+  assert.deepStrictEqual(cab, { indice: 1, cols: { completo: 0, numero: 1 } });
+  const socios = S.filasASocios(filas.slice(cab.indice + 1), cab.cols);
+  assert.deepStrictEqual(socios, [
+    { nombre: 'Iker', apellidos: 'Zubiri Arana', numSocio: '13001' },
+    { nombre: 'Amaia', apellidos: 'Ochoa de Alda', numSocio: '207' },
+    { nombre: 'Maria', apellidos: 'Jose Lasa Etxeberria', numSocio: '9' },
+  ]);
+  assert.deepStrictEqual(socios.map(S.nombrePublico), ['Iker Zubiri', 'Amaia Ochoa', 'Maria Jose']);
+  assert.deepStrictEqual(S.buscar(socios, '0207').map((s) => s.nombre), ['Amaia']);
+  assert.deepStrictEqual(S.buscar(socios, 'zubiri').map((s) => s.numSocio), ['13001']);
+});

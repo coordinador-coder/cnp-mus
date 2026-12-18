@@ -52,8 +52,14 @@
 
   // «Ana María Goñi» -> nombre «Ana», apellidos «María Goñi» (por el primer espacio: luego se corrige a mano
   // el nombre público si hace falta). «Goñi Arraiza, Pedro» -> nombre «Pedro», apellidos «Goñi Arraiza».
+  // Nubapp lo da todo EN MAYÚSCULAS: «OCHOA DE ALDA» -> «Ochoa de Alda». Lo que no va en mayúsculas se respeta.
+  function sinMayusculas(t) {
+    if (!/\p{L}/u.test(t) || t !== t.toLocaleUpperCase('es')) return t;
+    return t.split(' ').map((p, i) => (i > 0 && PARTICULAS.includes(normalizar(p)) ? p.toLocaleLowerCase('es') : capitalizar(p))).join(' ');
+  }
+
   function partirCompleto(v) {
-    const t = texto(v);
+    const t = sinMayusculas(texto(v));
     const coma = t.indexOf(',');
     if (coma >= 0) return { nombre: texto(t.slice(coma + 1)), apellidos: texto(t.slice(0, coma)) };
     const esp = t.indexOf(' ');

@@ -54,3 +54,14 @@ test('hora HH:MM', () => {
   const d = new Date(2027, 0, 2, 7, 5);
   assert.strictEqual(M.hora(d.getTime()), '07:05');
 });
+
+test('pareja guardada junto al id del torneo; se olvida si el torneo cambia', () => {
+  const txt = M.textoGuardado(14, 'tor-a');
+  assert.deepStrictEqual(JSON.parse(txt), { torneo: 'tor-a', pareja: 14 });
+  assert.strictEqual(M.parejaGuardada(txt, 'tor-a'), 14);
+  assert.strictEqual(M.parejaGuardada(txt, 'tor-b'), null); // de ensayo a real: otra vez a elegir
+  assert.strictEqual(M.parejaGuardada('14', 'tor-a'), null); // formato viejo, sin torneo
+  assert.strictEqual(M.parejaGuardada(null, 'tor-a'), null);
+  assert.strictEqual(M.parejaGuardada('{roto', 'tor-a'), null);
+  assert.strictEqual(M.parejaGuardada(JSON.stringify({ torneo: 'tor-a', pareja: 'x' }), 'tor-a'), null);
+});

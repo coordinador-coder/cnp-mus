@@ -62,6 +62,7 @@
 
   function vistaPublica(t) {
     return {
+      id: t.id, // identifica el torneo (no es un dato personal): el móvil olvida la pareja si cambia
       fase: t.fase,
       modo: t.modo,
       parejas: t.parejas.map((p) => ({

@@ -32,3 +32,20 @@ test('textoPareja y rondas ordenadas', () => {
   assert.deepStrictEqual(B.rondasDe(ps, 'principal').map((r) => [r.ronda, r.partidas.length]), [['previa', 1], ['octavos', 1], ['final', 1]]);
   assert.strictEqual(B.NOMBRE_RONDA.semifinal, 'Semifinales');
 });
+
+test('cuadro: subcolumnas de 5 como máximo y rondas a mostrar si no cabe todo', () => {
+  assert.deepStrictEqual([1, 5, 6, 8, 10, 12, 14].map(B.subcolumnas), [1, 1, 2, 2, 2, 3, 3]);
+  const hecha = { resultado: { ganadora: 1 } };
+  const r = (ronda, ...ps) => ({ ronda, partidas: ps });
+  const rondas = [r('previa', hecha, hecha), r('octavos', hecha, {}), r('cuartos', {}), r('semifinal', {}), r('final', {})];
+  const c = B.candidatosRondas(rondas);
+  assert.deepStrictEqual(c.map((l) => l.map((x) => x.ronda)), [
+    ['previa', 'octavos', 'cuartos', 'semifinal', 'final'],
+    ['octavos', 'cuartos', 'semifinal', 'final'],
+    ['octavos', 'cuartos'],
+  ]);
+  // Todo jugado: la última ronda (y la anterior) quedan como último recurso.
+  const fin = [r('semifinal', hecha), r('final', hecha)];
+  assert.deepStrictEqual(B.candidatosRondas(fin).map((l) => l.map((x) => x.ronda)), [['semifinal', 'final'], ['final']]);
+  assert.deepStrictEqual(B.candidatosRondas([r('final', {})]).map((l) => l.length), [1]);
+});

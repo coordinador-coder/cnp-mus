@@ -59,8 +59,20 @@
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
+  // La pareja elegida se guarda con el id del torneo: si el torneo cambia (de ensayo a real),
+  // se olvida y hay que elegir otra vez.
+  function textoGuardado(pareja, idTorneo) {
+    return JSON.stringify({ torneo: idTorneo, pareja });
+  }
+  function parejaGuardada(texto, idTorneo) {
+    let g;
+    try { g = JSON.parse(texto); } catch (e) { return null; }
+    if (!g || typeof g !== 'object' || g.torneo == null || g.torneo !== idTorneo) return null;
+    return Number.isInteger(g.pareja) ? g.pareja : null;
+  }
+
   if (typeof module !== 'undefined') {
-    module.exports = { textoTarjeta, datosFrescos, hora };
+    module.exports = { textoTarjeta, datosFrescos, hora, textoGuardado, parejaGuardada };
     return;
   }
 
@@ -83,18 +95,22 @@
     return e;
   }
 
-  function leerPareja() {
-    try { const n = parseInt(localStorage.getItem(CLAVE), 10); return Number.isInteger(n) ? n : null; } catch (e) { return null; }
+  function leerGuardado() {
+    try { return localStorage.getItem(CLAVE); } catch (e) { return null; }
   }
   function guardarPareja(n) {
-    try { if (n == null) localStorage.removeItem(CLAVE); else localStorage.setItem(CLAVE, String(n)); } catch (e) { /* nada */ }
+    try {
+      if (n == null || !vista) localStorage.removeItem(CLAVE);
+      else localStorage.setItem(CLAVE, textoGuardado(n, vista.id));
+    } catch (e) { /* nada */ }
   }
 
   let vista = null;
   let latidoVisto = null;
   let vivoDesde = 0;     // hora LOCAL en que vimos cambiar el latido
-  let miPareja = leerPareja();
-  let eligiendo = miPareja == null;
+  let idTorneo;          // id del torneo de la vista (se sabe al llegar la primera)
+  let miPareja = null;
+  let eligiendo = true;
   let antes = null;      // último EstadoPareja con el que se decidió el aviso
   let pestana = 'principal';
   let avisosActivos = false;
@@ -116,6 +132,14 @@
       latidoVisto = fila.latido;
     }
     vista = fila.estado;
+    if (vista.id !== idTorneo) {
+      // Primera vista, o torneo nuevo: la pareja guardada solo vale si es de este torneo.
+      idTorneo = vista.id;
+      miPareja = parejaGuardada(leerGuardado(), idTorneo);
+      if (miPareja == null) guardarPareja(null);
+      eligiendo = miPareja == null;
+      antes = null;
+    }
     pintar();
     decidirAviso();
   }

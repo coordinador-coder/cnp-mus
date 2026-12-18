@@ -68,7 +68,7 @@ test('privacidad: la vista no contiene datos privados en ninguna fase', () => {
     }
     const v = JSON.parse(s);
     const claves = (o) => Object.keys(o).sort();
-    assert.deepStrictEqual(claves(v), ['campeones', 'fase', 'modo', 'parejas', 'partidas']);
+    assert.deepStrictEqual(claves(v), ['campeones', 'fase', 'id', 'modo', 'parejas', 'partidas']);
     assert.deepStrictEqual(claves(v.campeones), ['consolacion', 'principal']);
     for (const c of Object.values(v.campeones)) if (c) assert.deepStrictEqual(claves(c), ['campeona', 'subcampeona']);
     for (const p of v.parejas) assert.deepStrictEqual(claves(p), ['nombres', 'num', 'retirada']);
@@ -261,4 +261,10 @@ test('publica.js se carga en el navegador sin torneo.js ni avance.js (página de
   assert.strictEqual(typeof M.debeAvisar, 'function');
   const v = { fase: 'inscripcion', parejas: [{ num: 1, nombres: ['A B', 'C D'], retirada: false }], partidas: [] };
   assert.deepStrictEqual(JSON.parse(JSON.stringify(M.estadoPareja(v, 1))), { tipo: 'sin-sorteo' });
+});
+
+test('vistaPublica lleva el id del torneo (el móvil olvida la pareja al cambiar de torneo)', () => {
+  const t = T.crearTorneo({ modo: 'ensayo', ahora: 5 });
+  assert.ok(t.id);
+  assert.strictEqual(V.vistaPublica(t).id, t.id);
 });

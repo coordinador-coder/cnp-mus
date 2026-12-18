@@ -5,8 +5,8 @@
 (function (g) {
   'use strict';
   g.CNP_PRECACHE = {
-    VERSION: 24,
-    HUELLA: '70d8cbc0cf6d',
+    VERSION: 25,
+    HUELLA: '95d9cf11bfb6',
     ARCHIVOS: [
       'assets/aviso.wav',
       'assets/icono-192.png',
@@ -45,6 +45,7 @@
       'manifest.webmanifest',
       'movil.html',
       'precache.js',
+      'qr.html',
       'vendor/LICENCIAS.txt',
       'vendor/qrcode.js',
       'vendor/supabase.js',

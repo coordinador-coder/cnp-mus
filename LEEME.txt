@@ -1,0 +1,8 @@
+MUS CNP - cómo abrirlo
+1. Abrir: haz doble clic en index.html (en Chrome o Edge), o con internet entra en https://coordinador-coder.github.io/cnp-mus/ (es el control; la pantalla del bar se abre desde «Más»).
+2. Instalar: en el menú «Más opciones» del navegador pulsa «Instalar en este ordenador» (o en «Más» de la app, si sale el botón).
+3. Sin internet: el control y la pantalla del bar funcionan sin red; solo los móviles de los jugadores necesitan internet.
+4. Copia USB: copia esta carpeta entera en un USB y haz doble clic en index.html; no hace falta instalar nada.
+5. Respaldos: «Descargar respaldo» y «Descargar resumen (CSV)» están en «Más» y se guardan en la carpeta Descargas.
+OJO: los respaldos (respaldos .json) llevan los números de socio. Se quedan solo en el portátil o en el USB: no se comparten, no se envían y no se suben a ningún sitio.
+Actualizar: abre la página dos veces con internet antes del evento (la primera descarga la versión nueva; la segunda ya la usa).

@@ -158,6 +158,8 @@
         opcion('Descargar respaldo', 'Todo el torneo en un archivo', C.descargarRespaldo),
         opcion('Restaurar respaldo', 'Seguir desde un archivo descargado', () => archivo.click()),
         opcion('Descargar resumen (CSV)', 'Resultados para abrir en Excel', C.descargarCSV),
+        h('a', { class: 'opcion', href: 'qr.html', target: '_blank', rel: 'noopener', 'data-clave': 'Imprimir QR' },
+          h('b', { text: 'Imprimir QR' }), h('span', { text: 'Hoja A4 con el QR para los móviles' })),
         E.modo === 'ensayo' ? opcion('Salir del ensayo', 'Volver al torneo real', () => C.cambiarModo('real'))
           : opcion('Modo ensayo', 'Practicar con parejas inventadas', entrarEnsayo, 'naranja'),
         opcion('Torneo nuevo', 'Archiva el actual y empieza de cero', torneoNuevo, 'rojo'),

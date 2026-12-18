@@ -45,7 +45,13 @@
   }
 
   // Columnas elegidas a mano en los desplegables (índices, o null si no se ha elegido).
-  function columnasManuales({ nombre, apellidos, apellido2, numero }) {
+  // completo: el nombre y los apellidos van juntos en la columna `nombre`.
+  function columnasManuales({ completo, nombre, apellidos, apellido2, numero }) {
+    if (completo) {
+      if (nombre == null || numero == null) return { ok: false, error: 'Elige las columnas de nombre completo y n.º de socio.' };
+      if (nombre === numero) return { ok: false, error: 'Has elegido la misma columna dos veces.' };
+      return { ok: true, cols: { completo: nombre, numero } };
+    }
     if (nombre == null || apellidos == null || numero == null) {
       return { ok: false, error: 'Elige las columnas de nombre, apellidos y n.º de socio.' };
     }

@@ -55,7 +55,7 @@
   }
 
   function empezarEleccion() {
-    eleccion = { cabecera: 0, nombre: null, apellidos: null, apellido2: null, numero: null };
+    eleccion = { cabecera: 0, completo: false, nombre: null, apellidos: null, apellido2: null, numero: null };
   }
 
   const letra = (i) => (i >= 26 ? letra(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
@@ -85,11 +85,15 @@
           indices.map((j) => h('td', { text: f[j] == null ? '' : f[j] }))))))),
       h('label', { class: 'linea' }, radio(-1, 'No hay fila de títulos'), 'No hay fila de títulos: los socios empiezan en la primera'),
       h('p', { text: '2. Di qué hay en cada columna.' }),
+      h('label', { class: 'linea' }, h('input', { type: 'checkbox', checked: eleccion.completo, 'data-clave': 'col-completo',
+        onchange: (ev) => { eleccion.completo = ev.target.checked; error = null; C.pintar(); } }),
+      'Nombre completo (en una columna): nombre y apellidos van juntos'),
       h('div', { class: 'rejilla-campos' },
-        desplegable('nombre', 'Nombre', opciones()),
-        desplegable('apellidos', 'Apellidos (o primer apellido)', opciones()),
-        desplegable('apellido2', 'Segundo apellido, si va aparte', opciones(), true),
+        desplegable('nombre', eleccion.completo ? 'Nombre completo' : 'Nombre', opciones()),
+        eleccion.completo ? null : desplegable('apellidos', 'Apellidos (o primer apellido)', opciones()),
+        eleccion.completo ? null : desplegable('apellido2', 'Segundo apellido, si va aparte', opciones(), true),
         desplegable('numero', 'N.º de socio', opciones())),
+      eleccion.completo ? h('p', { class: 'nota', text: 'Se separa por el primer espacio: «Ana María Goñi» queda como nombre «Ana». Si el nombre público sale mal, corrígelo al inscribir.' }) : null,
       error ? h('p', { class: 'nota-error', role: 'alert', text: error }) : null,
       h('div', { class: 'fila-botones' },
         boton('Cancelar', 'btn-sec', () => { eleccion = null; error = null; C.pintar(); }, { 'data-clave': 'cancelar-col' }),

@@ -98,3 +98,10 @@ test('efectoCorreccion: sin cambio, con cambio y bloqueada; no toca el torneo', 
   t = apuntar(t, 'C-final-1');
   assert.match(P.efectoCorreccion(t, p.id, b, [2, 0]).error, /No se puede corregir/);
 });
+
+test('columnasManuales: nombre completo en una columna', () => {
+  assert.deepStrictEqual(P.columnasManuales({ completo: true, nombre: 2, apellidos: null, apellido2: null, numero: 0 }),
+    { ok: true, cols: { completo: 2, numero: 0 } });
+  assert.strictEqual(P.columnasManuales({ completo: true, nombre: 0, apellidos: null, apellido2: null, numero: 0 }).ok, false);
+  assert.strictEqual(P.columnasManuales({ completo: true, nombre: null, apellidos: null, apellido2: null, numero: 0 }).ok, false);
+});

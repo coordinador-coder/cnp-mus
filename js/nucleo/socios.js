@@ -11,8 +11,13 @@
   // Encabezado -> forma comparable: sin tildes, sin º ª ° ni signos, espacios juntados.
   const clave = (h) => normalizar(h).replace(/[ºª°.,:;_\-/]/g, ' ').replace(/\s+/g, ' ').trim();
 
-  const SIN_NUMERO = ['n socio', 'no socio', 'numero', 'num socio', 'numero socio', 'num', 'n', 'socio', 'codigo', 'cod socio', 'codigo socio'];
+  // Primero se busca un título claro de número de socio; solo si no hay, valen los genéricos
+  // («Socio» puede ser una columna sí/no que va antes de «Nº socio»).
+  const SIN_NUMERO = ['n socio', 'no socio', 'num socio', 'numero socio', 'n de socio', 'num de socio', 'numero de socio',
+    'cod socio', 'codigo socio', 'codigo de socio'];
+  const SIN_NUMERO_GENERICO = ['numero', 'num', 'n', 'socio', 'codigo'];
   const SIN_NOMBRE = ['nombre'];
+  const SIN_COMPLETO = ['nombre completo', 'nombre y apellidos', 'nombre apellidos', 'apellidos y nombre', 'apellidos nombre'];
   const SIN_APELLIDOS = ['apellidos', 'apellido'];
   const SIN_AP1 = ['primer apellido', 'apellido 1', 'apellido1', '1 apellido', '1er apellido'];
   const SIN_AP2 = ['segundo apellido', 'apellido 2', 'apellido2', '2 apellido', '2o apellido'];
@@ -21,10 +26,16 @@
     const cab = (cabecera || []).map(clave);
     const hallar = (lista) => cab.findIndex((h) => lista.includes(h));
     const nombre = hallar(SIN_NOMBRE);
-    const numero = hallar(SIN_NUMERO);
+    const fuerte = hallar(SIN_NUMERO);
+    const numero = fuerte >= 0 ? fuerte : hallar(SIN_NUMERO_GENERICO);
     const apellidos = hallar(SIN_APELLIDOS);
     const apellido1 = hallar(SIN_AP1);
     const apellido2 = hallar(SIN_AP2);
+    const completo = hallar(SIN_COMPLETO);
+    // Una sola columna con el nombre completo, si no hay nombre y apellidos por separado.
+    if (completo >= 0 && (nombre < 0 || (apellidos < 0 && apellido1 < 0))) {
+      return numero < 0 ? { ok: false, faltan: ['numero'] } : { ok: true, cols: { numero, completo } };
+    }
     const faltan = [];
     if (nombre < 0) faltan.push('nombre');
     if (apellidos < 0 && apellido1 < 0) faltan.push('apellidos');
@@ -39,12 +50,28 @@
 
   const texto = (v) => (v == null ? '' : String(v)).replace(/\s+/g, ' ').trim();
 
+  // «Ana María Goñi» -> nombre «Ana», apellidos «María Goñi» (por el primer espacio: luego se corrige a mano
+  // el nombre público si hace falta). «Goñi Arraiza, Pedro» -> nombre «Pedro», apellidos «Goñi Arraiza».
+  function partirCompleto(v) {
+    const t = texto(v);
+    const coma = t.indexOf(',');
+    if (coma >= 0) return { nombre: texto(t.slice(coma + 1)), apellidos: texto(t.slice(0, coma)) };
+    const esp = t.indexOf(' ');
+    return esp < 0 ? { nombre: t, apellidos: '' } : { nombre: t.slice(0, esp), apellidos: texto(t.slice(esp + 1)) };
+  }
+
   function filasASocios(filas, cols) {
     const out = [];
     for (const fila of filas || []) {
       if (!Array.isArray(fila)) continue;
-      const nombre = texto(fila[cols.nombre]);
       const numSocio = String(fila[cols.numero] == null ? '' : fila[cols.numero]).replace(/\s+/g, '');
+      if (cols.completo != null) {
+        const p = partirCompleto(fila[cols.completo]);
+        if (!p.nombre && !numSocio) continue;
+        out.push({ nombre: p.nombre, apellidos: p.apellidos, numSocio });
+        continue;
+      }
+      const nombre = texto(fila[cols.nombre]);
       if (!nombre && !numSocio) continue;
       let apellidos;
       if (cols.apellido1 != null) {
@@ -60,16 +87,25 @@
 
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
+  // Número de socio igual al buscado: sin mayúsculas ni espacios y, si son solo cifras, sin ceros a la izquierda.
+  const sinCeros = (n) => (/^\d+$/.test(n) ? n.replace(/^0+(?=\d)/, '') : n);
+  function mismoNumero(numSocio, q) {
+    if (numSocio == null) return false;
+    const n = normalizar(numSocio).replace(/\s/g, '');
+    return !!n && sinCeros(n) === sinCeros(q.replace(/\s/g, ''));
+  }
+
   function buscar(socios, consulta, max = 12) {
     const q = normalizar(consulta);
     if (!q) return [];
     let res;
     if (/^\d+$/.test(q)) {
-      res = (socios || []).filter((s) => String(s.numSocio) === q);
+      res = (socios || []).filter((s) => mismoNumero(s.numSocio, q));
     } else {
       if (q.replace(/\s/g, '').length < 2) return [];
       const palabras = q.split(' ');
       res = (socios || []).filter((s) => {
+        if (mismoNumero(s.numSocio, q)) return true;
         const t = normalizar((s.nombre || '') + ' ' + (s.apellidos || ''));
         return palabras.every((p) => t.includes(p));
       });

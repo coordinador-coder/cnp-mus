@@ -122,3 +122,62 @@ test('sociosDeEnsayo: deterministas, ids E001.., únicos y distinguibles', () =>
   assert.strictEqual(S.sociosDeEnsayo(150).length, 150);
   assert.strictEqual(S.sociosDeEnsayo(150)[149].numSocio, 'E150');
 });
+
+test('detectarColumnas: «Nº socio» gana a una columna «Socio» (sí/no) que va antes', () => {
+  const r = S.detectarColumnas(['Nombre', 'Apellidos', 'Socio', 'Nº socio']);
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.cols.numero, 3);
+  for (const h of ['Número de socio', 'Num. socio', 'N.º socio', 'Código socio']) {
+    assert.strictEqual(S.detectarColumnas(['Socio', 'Nombre', 'Apellidos', h]).cols.numero, 3, h);
+  }
+  // Sin una columna de número clara, «Socio» sigue valiendo.
+  assert.strictEqual(S.detectarColumnas(['Nombre', 'Apellidos', 'Socio']).cols.numero, 2);
+});
+
+test('detectarColumnas: acepta una sola columna de nombre completo', () => {
+  for (const h of ['Nombre y apellidos', 'Nombre completo', 'NOMBRE Y APELLIDOS', 'Apellidos, nombre']) {
+    const r = S.detectarColumnas(['Nº socio', h, 'Teléfono']);
+    assert.deepStrictEqual(r, { ok: true, cols: { numero: 0, completo: 1 } }, h);
+  }
+  // Si hay nombre y apellidos por separado, se usan esas.
+  assert.deepStrictEqual(S.detectarColumnas(['Nº socio', 'Nombre completo', 'Nombre', 'Apellidos']).cols,
+    { numero: 0, nombre: 2, apellidos: 3 });
+  assert.deepStrictEqual(S.detectarColumnas(['Nombre completo', 'Email']), { ok: false, faltan: ['numero'] });
+});
+
+test('filasASocios: nombre completo en una columna, partido por el primer espacio (o por la coma)', () => {
+  const r = S.filasASocios([
+    ['17', '  Ana  María Goñi Arraiza '],
+    ['18', 'Goñi Arraiza, Pedro'],
+    ['19', 'Iker'],
+    ['', ''],
+  ], { numero: 0, completo: 1 });
+  assert.deepStrictEqual(r, [
+    { nombre: 'Ana', apellidos: 'María Goñi Arraiza', numSocio: '17' },
+    { nombre: 'Pedro', apellidos: 'Goñi Arraiza', numSocio: '18' },
+    { nombre: 'Iker', apellidos: '', numSocio: '19' },
+  ]);
+});
+
+test('buscar: el número ignora los ceros a la izquierda', () => {
+  const lista = [
+    { nombre: 'Ana', apellidos: 'Uno', numSocio: '00123' },
+    { nombre: 'Bea', apellidos: 'Dos', numSocio: '456' },
+    { nombre: 'Cris', apellidos: 'Tres', numSocio: '1230' },
+  ];
+  assert.deepStrictEqual(S.buscar(lista, '123').map((x) => x.numSocio), ['00123']);
+  assert.deepStrictEqual(S.buscar(lista, '0123').map((x) => x.numSocio), ['00123']);
+  assert.deepStrictEqual(S.buscar(lista, '000456').map((x) => x.numSocio), ['456']);
+  assert.deepStrictEqual(S.buscar(lista, '0'), []);
+});
+
+test('buscar: un número con letras se encuentra exacto, sin importar mayúsculas', () => {
+  const lista = [
+    { nombre: 'Ana', apellidos: 'Uno', numSocio: 'A-17' },
+    { nombre: 'Bea', apellidos: 'Dos', numSocio: 'E001' },
+    { nombre: 'Cris', apellidos: 'Tres', numSocio: 'E0011' },
+  ];
+  assert.deepStrictEqual(S.buscar(lista, 'e001').map((x) => x.numSocio), ['E001']);
+  assert.deepStrictEqual(S.buscar(lista, 'a-17').map((x) => x.numSocio), ['A-17']);
+  assert.deepStrictEqual(S.buscar(lista, 'bea').map((x) => x.numSocio), ['E001']);
+});

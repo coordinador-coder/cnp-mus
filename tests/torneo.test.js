@@ -222,3 +222,15 @@ test('PROPONER_SORTEO con 64 parejas: error y no excepción', () => {
   assert.strictEqual(r.error, 'Máximo 63 parejas');
   assert.strictEqual(r.torneo, t);
 });
+
+test('aplicar: si un manejador lanza una excepción, error y torneo intacto', () => {
+  const t = T.crearTorneo({ modo: 'ensayo', ahora: 1 });
+  T.manejadores.__PRUEBA_LANZA = () => { throw new Error('fallo de prueba'); };
+  try {
+    const r = T.aplicar(t, { tipo: '__PRUEBA_LANZA', t: 2 });
+    assert.strictEqual(r.torneo, t);
+    assert.strictEqual(r.error, 'Error interno: fallo de prueba');
+    assert.strictEqual(r.aviso, null);
+    assert.strictEqual(t.registro.length, 0);
+  } finally { delete T.manejadores.__PRUEBA_LANZA; }
+});

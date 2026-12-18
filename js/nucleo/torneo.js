@@ -149,7 +149,13 @@
     const manejador = Object.prototype.hasOwnProperty.call(manejadores, tipo) ? manejadores[tipo] : null;
     if (!manejador) return { torneo, error: 'Acción desconocida: ' + tipo, aviso: null };
     const copia = JSON.parse(JSON.stringify(torneo));
-    const r = manejador(copia, accion);
+    let r;
+    try {
+      r = manejador(copia, accion);
+    } catch (e) {
+      // Un fallo inesperado nunca deja el torneo a medias: se devuelve el original.
+      return { torneo, error: 'Error interno: ' + (e && e.message ? e.message : String(e)), aviso: null };
+    }
     if (r.error) return { torneo, error: r.error, aviso: null };
     copia.registro.push({ t: accion.t, tipo: accion.tipo, datos: r.datos || {} });
     return { torneo: copia, error: null, aviso: r.aviso || null };

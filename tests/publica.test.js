@@ -247,3 +247,18 @@ test('debeAvisar', () => {
   assert.strictEqual(V.debeAvisar(null, { tipo: 'descansa' }, true), false);
   assert.strictEqual(V.debeAvisar(null, null, true), false);
 });
+
+test('publica.js se carga en el navegador sin torneo.js ni avance.js (página del móvil)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const vm = require('node:vm');
+  const codigo = fs.readFileSync(path.join(__dirname, '../js/nucleo/publica.js'), 'utf8');
+  const ventana = {};
+  ventana.window = ventana;
+  vm.runInNewContext(codigo, ventana);
+  const M = ventana.window.Mus;
+  assert.strictEqual(typeof M.estadoPareja, 'function');
+  assert.strictEqual(typeof M.debeAvisar, 'function');
+  const v = { fase: 'inscripcion', parejas: [{ num: 1, nombres: ['A B', 'C D'], retirada: false }], partidas: [] };
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(M.estadoPareja(v, 1))), { tipo: 'sin-sorteo' });
+});

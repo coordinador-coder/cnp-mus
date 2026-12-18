@@ -5,9 +5,15 @@
   'use strict';
 
   const esNode = typeof module !== 'undefined';
-  const torneo = esNode ? require('./torneo.js') : window.Mus;
-  const avance = esNode ? require('./avance.js') : window.Mus;
-  const { resolverHueco } = torneo;
+  // torneo.js y avance.js se buscan al usarlos, no al cargar: la página del móvil carga solo
+  // este archivo (para estadoPareja y debeAvisar) y nunca llama a vistaPublica.
+  const modTorneo = () => (esNode ? require('./torneo.js') : window.Mus);
+  const modAvance = () => (esNode ? require('./avance.js') : window.Mus);
+  const avance = {
+    jugable: (t, p) => modAvance().jugable(t, p),
+    campeones: (t, cuadro) => modAvance().campeones(t, cuadro),
+  };
+  const resolverHueco = (t, hueco) => modTorneo().resolverHueco(t, hueco);
 
   // Texto humano de un hueco sin resolver.
   function textoOrigen(t, hueco) {

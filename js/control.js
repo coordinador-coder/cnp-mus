@@ -38,7 +38,7 @@
 
   const NECESARIO = ['buscar', 'nombrePublico', 'sociosDeEnsayo', 'generarSorteo', 'crearTorneo', 'aplicar',
     'resultadosPosibles', 'vistaPublica', 'aCSV', 'leerRespaldo', 'gruposPartidas', 'crearAlmacen', 'conPrefijo',
-    'crearAlmacenSocios', 'leerExcel', 'encontrarCabecera', 'abrirBar', 'enviarEstado'];
+    'crearAlmacenSocios', 'leerExcel', 'encontrarCabecera', 'abrirBar', 'enviarEstado', 'opcionesDeshacer', 'torneoDeshecho'];
   const falta = !M ? ['window.Mus'] : NECESARIO.filter((k) => typeof M[k] !== 'function');
   if (falta.length) {
     errorFatal('Error al cargar la aplicación (falta: ' + falta.join(', ') + '). No la uses así: avisa a Jon.');
@@ -124,10 +124,12 @@
     E.guardado = { ok: r.ok, t: Date.now() };
   }
   // El espejo en Supabase (js/espejo.js) es opcional: si falta, el torneo funciona igual.
-  const espejo = M.espejo || { iniciar() { return false; }, publicar() {}, estado: () => 'no-disponible', ultimoOk: () => 0,
+  const espejo = M.espejo || { iniciar() { return false; }, publicar() {}, detener() {}, estado: () => 'no-disponible', ultimoOk: () => 0,
     ultimoError: () => '', alCambiarEstado() {}, permitirEnsayo() {}, ensayoPermitido: () => false,
     entrar: async () => ({ ok: false, error: 'El espejo no está disponible en este ordenador' }), salir: async () => {} };
+  // Una ventana bloqueada no envía nada: ni al bar ni a los móviles (pisaría el torneo bueno con uno viejo).
   const enviar = () => {
+    if (E.bloqueada) return;
     M.enviarEstado(E.torneo);
     try { espejo.publicar(E.torneo); } catch (e) { /* el espejo nunca rompe el torneo */ }
   };
@@ -178,6 +180,25 @@
       const r = almacen.archivar(previo);
       if (!r.ok) return volver('No se ha podido archivar el torneo actual: no se ha cambiado nada.');
     }
+    reiniciar();
+    guardar();
+    enviar();
+    pintar();
+    return true;
+  }
+
+  // ---------- Deshacer (sobre las instantáneas del almacén; la palabra DESHACER la pide la pestaña) ----------
+  const opcionesDeshacer = () => (almacen ? M.opcionesDeshacer(E.torneo, almacen.instantaneas()) : []);
+
+  // Guarda lo de ahora en el archivo (o, si no cabe, en un respaldo descargado) y vuelve a la opción.
+  function deshacerHasta(opcion) {
+    if (!puedeEscribir()) return false;
+    const copia = almacen ? almacen.guardarEnArchivo(E.torneo) : { ok: false };
+    if (!copia.ok && !descargarRespaldo()) {
+      avisar('No se ha podido guardar una copia de lo de ahora: no se ha deshecho nada.', 'error', 8000);
+      return false;
+    }
+    E.torneo = M.torneoDeshecho(E.torneo, opcion, Date.now());
     reiniciar();
     guardar();
     enviar();
@@ -237,16 +258,19 @@
     if (!b) return;
     const e = espejo.estado();
     const publicando = e === 'conectado' && (E.modo !== 'ensayo' || espejo.ensayoPermitido());
-    b.textContent = publicando ? 'Móviles: publicando' : 'Móviles: sin publicar';
-    b.className = 'estado-moviles' + (publicando ? ' activo' : e === 'sin-conexion' || e === 'sin-permiso' ? ' mal' : '');
+    b.textContent = publicando ? 'Móviles: publicando' : e === 'detenido' ? 'Móviles: los publica la otra ventana' : 'Móviles: sin publicar';
+    b.className = 'estado-moviles' + (publicando ? ' activo' : e === 'sin-conexion' || e === 'sin-permiso' || e === 'detenido' ? ' mal' : '');
   }
 
+  let origenVisto = false; // «Entendido» lo oculta hasta recargar
   function pintarCabecera() {
     const ensayo = E.modo === 'ensayo';
     document.body.classList.toggle('ensayo', ensayo);
     $('franja-ensayo').hidden = !ensayo;
     $('info-torneo').textContent = textoFase(E.torneo);
     $('aviso-otra-ventana').hidden = !E.bloqueada;
+    // Torneo real vacío: desde dónde está abierta la app (internet y archivo guardan cada uno lo suyo).
+    $('aviso-origen').hidden = origenVisto || ensayo || E.torneo.parejas.length > 0 || E.torneo.registro.length > 0;
 
     const { ok, t } = E.guardado;
     $('estado-guardado').textContent = !ok ? 'SIN GUARDAR' : t ? 'Guardado ' + hora(t) : 'Se guarda solo';
@@ -390,7 +414,7 @@
   window.MusControl = {
     E, $, h, boton, repintar, hora, nombresDe, pintar, avisar, confirmar, hayDialogo, botonMantener,
     pestana, alReiniciar: (fn) => alReiniciar.push(fn), ir, pestanaActiva: () => activa && activa.id,
-    despachar, puedeEscribir, sustituirTorneo, nuevoTorneo, cambiarModo, abrirBar,
+    despachar, puedeEscribir, sustituirTorneo, nuevoTorneo, cambiarModo, abrirBar, opcionesDeshacer, deshacerHasta,
     guardarSocios, borrarSocios, descargarRespaldo, descargarCSV, espejo,
   };
 
@@ -412,14 +436,23 @@
     $('btn-salir-ensayo').addEventListener('click', () => cambiarModo('real'));
     $('btn-usar-ventana').addEventListener('click', () => location.reload());
     $('btn-respaldo-banner').addEventListener('click', descargarRespaldo);
+    $('aviso-origen-texto').textContent = M.avisoArranqueVacio(location.protocol);
+    $('btn-cerrar-origen').addEventListener('click', () => { origenVisto = true; pintarCabecera(); });
 
+    // Otra ventana de control ha guardado: esta se bloquea, deja de publicar y enseña lo guardado
+    // (así nunca se queda con un torneo viejo a la vista).
     window.addEventListener('storage', (ev) => {
-      if (E.bloqueada || !M.esCambioAjeno(ev, local, prefijoDe(E.modo))) return;
-      E.bloqueada = true;
+      if (!M.esCambioAjeno(ev, local, prefijoDe(E.modo))) return;
+      if (!E.bloqueada) {
+        E.bloqueada = true;
+        try { espejo.detener(); } catch (e) { /* el espejo nunca rompe el torneo */ }
+      }
+      const guardado = almacen ? almacen.cargar() : null;
+      if (guardado) E.torneo = guardado;
       pintar();
     });
     M.alRecibir((m) => {
-      if (m.tipo !== 'pedir-estado') return;
+      if (m.tipo !== 'pedir-estado' || E.bloqueada) return;
       enviar();
       if (!$('btn-bar').classList.contains('conectado')) pintarCabecera();
     });

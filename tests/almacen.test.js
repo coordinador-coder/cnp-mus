@@ -220,3 +220,27 @@ test('esCambioAjeno distingue el ensayo del torneo real', () => {
   assert.strictEqual(esCambioAjeno(ev, area, 'ensayo-'), true);
   assert.strictEqual(esCambioAjeno({ key: 'cnp-mus-actual', storageArea: area }, area, 'ensayo-'), false);
 });
+
+test('guardarEnArchivo: copia el torneo al archivo sin tocar el actual ni sus instantáneas (para deshacer)', () => {
+  const s = falso();
+  const a = crearAlmacen(s);
+  a.guardar(torneoCon(1));
+  a.guardar(torneoCon(2));
+  const hist = s.getItem('cnp-mus-hist');
+  const actual = s.getItem('cnp-mus-actual');
+  assert.deepStrictEqual(a.guardarEnArchivo(torneoCon(2)), { ok: true });
+  assert.deepStrictEqual(a.guardarEnArchivo(torneoCon(2)), { ok: true }); // repetido: no se duplica
+  assert.strictEqual(s.getItem('cnp-mus-hist'), hist);
+  assert.strictEqual(s.getItem('cnp-mus-actual'), actual);
+  assert.deepStrictEqual(a.leerArchivo().map((x) => x.torneo), [torneoCon(2)]);
+  assert.strictEqual(a.guardarEnArchivo({}).ok, false);
+});
+
+test('guardarEnArchivo: si no cabe, avisa y no cambia nada', () => {
+  const s = falso({ cuota: 1500 });
+  const a = crearAlmacen(s);
+  a.guardar(torneoCon(1));
+  const antes = [...s.d.entries()];
+  assert.strictEqual(a.guardarEnArchivo(torneoCon(40)).ok, false);
+  assert.deepStrictEqual([...s.d.entries()], antes);
+});

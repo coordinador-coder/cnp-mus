@@ -106,7 +106,7 @@
     palabra.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!ok.disabled) retirar(); } });
     $('retirar-contenido').replaceChildren(
       h('h2', { text: 'Retirar una pareja' }),
-      h('p', { text: 'Su rival pasa la ronda sin jugar. No se puede deshacer.' }),
+      h('p', { text: 'Su rival pasa la ronda sin jugar. Si te equivocas de pareja, se arregla con «Deshacer».' }),
       h('label', { class: 'campo' }, 'Pareja que se retira', sel),
       error, mantener,
       h('div', { class: 'fila-palabra' }, h('label', { class: 'campo' }, 'O escribe RETIRAR', palabra), ok),
@@ -114,6 +114,38 @@
     $('dlg-retirar').showModal();
     sel.focus();
   }
+
+  // ---------- Deshacer: volver a como estaba antes de un resultado, una retirada… ----------
+  function abrirDeshacer() {
+    if (!C.puedeEscribir()) return;
+    const ops = C.opcionesDeshacer();
+    const elegir = async (op) => {
+      $('dlg-deshacer').close();
+      const tambien = op.perdidas.length ? ' Se deshacen también: ' + op.perdidas.join(' · ') + '.' : '';
+      const ok = await C.confirmar({
+        titulo: 'Deshacer «' + op.etiqueta + '»', palabra: 'DESHACER', boton: 'Deshacer',
+        texto: 'El torneo vuelve a como estaba a las ' + C.hora(op.t) + ', justo antes de «' + op.etiqueta + '».' + tambien
+          + ' Lo de ahora queda guardado en el archivo del navegador: no se borra nada.',
+      });
+      if (!ok || !C.deshacerHasta(op)) return;
+      if (E.torneo.fase !== 'inscripcion') C.ir('partidas');
+      C.avisar('Deshecho: ' + op.etiqueta + '. Revisa las mesas en juego y avisa a quien haga falta.', 'bien', 8000);
+    };
+    $('deshacer-contenido').replaceChildren(
+      h('h2', { text: 'Deshacer' }),
+      h('p', { text: 'Elige hasta dónde volver. Se deshace esa acción y todo lo que vino después.' }),
+      ops.length ? h('div', { class: 'lista-deshacer' }, ops.map((op, i) => h('button', {
+        type: 'button', class: 'opcion', 'data-clave': 'deshacer-' + i, onclick: () => elegir(op) },
+        h('b', { text: op.etiqueta }),
+        h('span', { text: 'A las ' + C.hora(op.t) }),
+        op.perdidas.length ? h('small', { class: 'perdidas', text: 'Se deshacen también: ' + op.perdidas.join(' · ') }) : null)))
+        : h('p', { class: 'nota-aviso', text: 'No hay nada que se pueda deshacer en este torneo.' }),
+      h('div', { class: 'fila-botones' }, boton('Cancelar', 'btn-sec', () => $('dlg-deshacer').close())));
+    $('dlg-deshacer').showModal();
+    const primero = $('deshacer-contenido').querySelector('.opcion');
+    if (primero) primero.focus();
+  }
+  C.abrirDeshacer = abrirDeshacer;
 
   // ---------- Pintar (v = partida de la vista pública, con los huecos ya resueltos) ----------
   function rotuloLado(v, lado) {
@@ -168,6 +200,7 @@
     repintar(caja, palmares().concat([
       acabado ? h('div', { class: 'tarjeta', text: 'Se han jugado todas las partidas. Descarga el resumen en «Más» y borra la lista de socios en «Socios».' }) : null,
       h('div', { class: 'barra' }, h('h1', { text: g.enJuego.length ? 'En juego: toca la partida que acabe' : 'No hay partidas en juego' }),
+        boton('Deshacer…', 'btn-sec', abrirDeshacer, { 'data-clave': 'deshacer' }),
         acabado ? null : boton('Retirar pareja', 'btn-sec peligro', () => abrirRetirar(null), { 'data-clave': 'retirar' })),
       g.enJuego.length ? h('div', { class: 'tarjetas' }, pintadas(g.enJuego, tarjeta)) : null,
       seccion('Esperando mesa', g.esperandoMesa, h('div', { class: 'tarjetas esperando' }, pintadas(g.esperandoMesa, tarjeta))),

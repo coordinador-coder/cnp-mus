@@ -107,7 +107,19 @@
     return { error: null, cambian: cambia ? dependientes(torneo, id).map((p) => p.id) : [] };
   }
 
-  const api = { RONDAS, NOMBRE_RONDA, mismoDia, fechaCorta, avisoLista, parejaDeSocio, parejaConNombre,
+  // El navegador guarda aparte lo abierto desde internet y lo abierto con doble clic en un archivo:
+  // si el torneo real sale vacío, se dice desde dónde está abierta y dónde puede estar el torneo.
+  const DIRECCION = 'https://coordinador-coder.github.io/cnp-mus/';
+  function avisoArranqueVacio(protocolo) {
+    if (protocolo === 'file:') {
+      return 'Abierta desde un archivo del ordenador (copia de emergencia). ¿Esperabas un torneo en curso? '
+        + 'Ábrelo desde la app instalada (' + DIRECCION + ') o, si no puedes, usa «Más» → «Restaurar respaldo».';
+    }
+    return 'Abierta desde internet (la app instalada). ¿Esperabas un torneo en curso? Si se empezó con la copia del USB '
+      + '(doble clic en index.html), ábrelo desde ahí, o usa «Más» → «Restaurar respaldo» con el último respaldo.';
+  }
+
+  const api = { RONDAS, avisoArranqueVacio, NOMBRE_RONDA, mismoDia, fechaCorta, avisoLista, parejaDeSocio, parejaConNombre,
     columnasManuales, legible, gruposPartidas, arbol, efectoCorreccion };
   if (esNode) module.exports = api;
   if (typeof window !== 'undefined') window.Mus = Object.assign(window.Mus || {}, api);

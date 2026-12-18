@@ -99,6 +99,19 @@
       return { datos: { num: a.num, miembros: r.miembros } };
     },
 
+    // En cualquier fase: arregla una errata del nombre que se ve en el bar y en los móviles.
+    // Solo toca `publico` (nada de nombre, apellidos ni número de socio).
+    CORREGIR_NOMBRE_PUBLICO(s, a) {
+      const p = s.parejas.find((x) => x.num === a.num);
+      if (!p) return { error: 'No existe la pareja ' + a.num };
+      if (!Array.isArray(a.publicos) || a.publicos.length !== 2) return { error: 'Faltan los dos nombres de la pareja ' + a.num };
+      const nuevos = a.publicos.map((v) => texto(v).replace(/\s+/g, ' '));
+      if (nuevos.some((v) => !v)) return { error: 'El nombre no puede quedar vacío' };
+      if (nuevos.some((v) => v.length > 40)) return { error: 'El nombre es demasiado largo (máximo 40 letras)' };
+      p.miembros.forEach((m, i) => { m.publico = nuevos[i]; });
+      return { datos: { num: a.num } };
+    },
+
     QUITAR_PAREJA(s, a) {
       const f = enInscripcion(s); if (f) return f;
       const i = s.parejas.findIndex((x) => x.num === a.num);

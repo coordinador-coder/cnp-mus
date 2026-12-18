@@ -224,3 +224,32 @@ test('espejo: tras publicar el ensayo con la casilla y volver al real, el real s
   assert.strictEqual(f.filas[2].estado.modo, 'real');
   e.parar();
 });
+
+test('espejo: una ventana bloqueada (detener) deja de publicar del todo, también el latido; la otra sigue', async (t) => {
+  t.mock.timers.enable(MOCK);
+  const f = libFalsa([]);
+  const vieja = crearEspejo();
+  const nueva = crearEspejo();
+  vieja.iniciar({ url: 'u', clave: 'k', lib: f.lib });
+  nueva.iniciar({ url: 'u', clave: 'k', lib: f.lib });
+  const antiguo = torneo('real', 4);
+  const actual = torneo('real', 6);
+  vieja.publicar(antiguo);
+  nueva.publicar(actual);
+  await vieja.entrar('a@b.c', 'x'); // cada ventana con su sesión
+  await nueva.entrar('a@b.c', 'x');
+  await avanzar(t, 1);
+  assert.strictEqual(f.filas.length, 2);
+  vieja.detener(); // la otra ventana ha guardado: esta se bloquea
+  assert.strictEqual(vieja.estado(), 'detenido');
+  const desde = f.filas.length;
+  vieja.publicar(antiguo);
+  vieja.permitirEnsayo(true);
+  await vieja.entrar('a@b.c', 'x');
+  for (let i = 0; i < 33; i++) await avanzar(t, 2000);
+  const despues = f.filas.slice(desde);
+  assert.ok(despues.length >= 2, 'la ventana buena sigue con su latido');
+  for (const fila of despues) assert.deepStrictEqual(fila.estado, V.vistaPublica(actual), 'la ventana bloqueada ha publicado su torneo viejo');
+  vieja.parar();
+  nueva.parar();
+});

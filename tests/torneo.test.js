@@ -234,3 +234,33 @@ test('aplicar: si un manejador lanza una excepción, error y torneo intacto', ()
     assert.strictEqual(t.registro.length, 0);
   } finally { delete T.manejadores.__PRUEBA_LANZA; }
 });
+
+test('CORREGIR_NOMBRE_PUBLICO: en cualquier fase, solo el nombre público, recortado y no vacío', () => {
+  require('../js/nucleo/avance.js');
+  const V = require('../js/nucleo/publica.js');
+  const antes = conParejas(2);
+  const enInscripcion = T.aplicar(antes, { tipo: 'CORREGIR_NOMBRE_PUBLICO', num: 1, publicos: ['  Ana  Garcia ', 'Luis Fuente'], t: 3 });
+  assert.strictEqual(enInscripcion.error, null);
+  assert.deepStrictEqual(enInscripcion.torneo.parejas[0].miembros.map((m) => m.publico), ['Ana Garcia', 'Luis Fuente']);
+
+  let t = sorteado(6).torneo;
+  const r = T.aplicar(t, { tipo: 'CORREGIR_NOMBRE_PUBLICO', num: 3, publicos: ['Txema Goñi', 'Mari Etxe'], t: 9 });
+  assert.strictEqual(r.error, null);
+  const m = r.torneo.parejas.find((p) => p.num === 3).miembros;
+  const m0 = t.parejas.find((p) => p.num === 3).miembros;
+  assert.deepStrictEqual(m.map((x) => x.publico), ['Txema Goñi', 'Mari Etxe']);
+  // Nada más cambia: ni nombre, ni apellidos, ni número de socio.
+  assert.deepStrictEqual(m.map((x) => [x.nombre, x.apellidos, x.numSocio, x.socio]), m0.map((x) => [x.nombre, x.apellidos, x.numSocio, x.socio]));
+  assert.deepStrictEqual(r.torneo.registro.at(-1), { t: 9, tipo: 'CORREGIR_NOMBRE_PUBLICO', datos: { num: 3 } });
+  // La vista pública lo refleja y sigue sin datos de socio.
+  const v = JSON.stringify(V.vistaPublica(r.torneo));
+  assert.ok(v.includes('Txema Goñi') && v.includes('Mari Etxe'));
+  for (const x of m) assert.ok(!v.includes('"' + x.numSocio + '"'), 'sale un número de socio');
+  assert.ok(!v.includes('numSocio') && !v.includes('apellidos'));
+
+  t = T.aplicar(r.torneo, { tipo: 'CORREGIR_NOMBRE_PUBLICO', num: 3, publicos: ['  ', 'Mari'], t: 10 });
+  assert.match(t.error, /nombre/i);
+  assert.match(T.aplicar(r.torneo, { tipo: 'CORREGIR_NOMBRE_PUBLICO', num: 99, publicos: ['A', 'B'], t: 10 }).error, /99/);
+  assert.ok(T.aplicar(r.torneo, { tipo: 'CORREGIR_NOMBRE_PUBLICO', num: 3, publicos: ['A'], t: 10 }).error);
+  assert.ok(T.aplicar(r.torneo, { tipo: 'CORREGIR_NOMBRE_PUBLICO', num: 3, publicos: ['A'.repeat(41), 'B'], t: 10 }).error);
+});

@@ -28,6 +28,10 @@
     <span>Hay otra ventana de control abierta. Ciérrala y deja solo una.</span>
     <button id="btn-usar-ventana" type="button">Usar esta ventana</button>
   </div>
+  <div id="aviso-origen" class="franja-origen" role="status" hidden>
+    <span id="aviso-origen-texto"></span>
+    <button id="btn-cerrar-origen" type="button">Entendido</button>
+  </div>
   <div id="aviso-guardado" class="banner-rojo" role="alert" hidden>
     <span id="aviso-guardado-texto"></span>
     <button id="btn-respaldo-banner" type="button">Descargar respaldo</button>
@@ -53,6 +57,9 @@
   <!-- Apuntar o corregir un resultado / retirar una pareja -->
   <dialog id="dlg-resultado" class="dlg dlg-ancho" aria-label="Resultado de la partida"><div id="resultado-contenido"></div></dialog>
   <dialog id="dlg-retirar" class="dlg" aria-label="Retirar una pareja"><div id="retirar-contenido"></div></dialog>
+  <!-- Deshacer lo último / corregir un nombre público -->
+  <dialog id="dlg-deshacer" class="dlg dlg-ancho" aria-label="Deshacer"><div id="deshacer-contenido"></div></dialog>
+  <dialog id="dlg-nombre" class="dlg" aria-label="Corregir un nombre"><div id="nombre-contenido"></div></dialog>
 
   <script src="precache.js"></script>
   <script src="config.js"></script>
@@ -65,6 +72,7 @@
   <script src="js/nucleo/publica.js"></script>
   <script src="js/nucleo/exportar.js"></script>
   <script src="js/nucleo/pantalla.js"></script>
+  <script src="js/nucleo/deshacer.js"></script>
   <script src="js/almacen.js"></script>
   <script src="js/almacen-socios.js"></script>
   <script src="js/excel.js"></script>

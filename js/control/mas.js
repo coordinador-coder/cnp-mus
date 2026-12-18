@@ -75,6 +75,42 @@
     C.avisar(n + (n === 1 ? ' mesa disponible' : ' mesas disponibles'), 'bien');
   }
 
+  // ---------- Corregir el nombre público (errata en el bar o en los móviles), en cualquier fase ----------
+  function abrirNombre() {
+    if (!C.puedeEscribir()) return;
+    if (!E.torneo.parejas.length) { C.avisar('Todavía no hay parejas inscritas'); return; }
+    const sel = h('select', { 'data-clave': 'nombre-pareja' }, h('option', { value: '', text: 'Elige la pareja…' }),
+      E.torneo.parejas.map((p) => h('option', { value: String(p.num), text: 'Pareja ' + p.num + ' · ' + C.nombresDe(p.num) })));
+    const campos = [0, 1].map(() => h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: '40', disabled: true }));
+    const error = h('p', { class: 'nota-error', role: 'alert', hidden: true });
+    const guardar = () => {
+      const num = Number(sel.value);
+      const r = C.despachar({ tipo: 'CORREGIR_NOMBRE_PUBLICO', num, publicos: campos.map((c) => c.value) }, true);
+      if (r.error) { error.textContent = M.legible(r.error); error.hidden = false; return; }
+      C.$('dlg-nombre').close();
+      C.avisar('Nombre corregido: Pareja ' + num + ' · ' + C.nombresDe(num), 'bien', 5000);
+    };
+    const ok = boton('Guardar nombres', 'btn-grande verde', guardar, { disabled: true });
+    sel.addEventListener('change', () => {
+      const p = E.torneo.parejas.find((x) => x.num === Number(sel.value));
+      campos.forEach((c, i) => { c.value = p ? p.miembros[i].publico : ''; c.disabled = !p; });
+      ok.disabled = !p;
+      error.hidden = true;
+      if (p) campos[0].focus();
+    });
+    campos.forEach((c) => c.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); guardar(); } }));
+    C.$('nombre-contenido').replaceChildren(
+      h('h2', { text: 'Corregir un nombre' }),
+      h('p', { text: 'Cambia solo cómo sale el nombre en el bar y en los móviles. No toca el número de socio ni el cuadro.' }),
+      h('label', { class: 'campo' }, 'Pareja', sel),
+      h('label', { class: 'campo' }, 'Primera persona', campos[0]),
+      h('label', { class: 'campo' }, 'Segunda persona', campos[1]),
+      error,
+      h('div', { class: 'fila-botones' }, boton('Cancelar', 'btn-sec', () => C.$('dlg-nombre').close()), ok));
+    C.$('dlg-nombre').showModal();
+    sel.focus();
+  }
+
   // ---------- Publicar en los móviles ----------
   const pad2 = (n) => String(n).padStart(2, '0');
   const horaSeg = (t) => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); };
@@ -82,6 +118,7 @@
   function textoMoviles() {
     const e = C.espejo.estado();
     const ens = E.modo === 'ensayo' && !C.espejo.ensayoPermitido();
+    if (e === 'detenido') return { txt: 'Esta ventana ya no publica: hay otra ventana de control abierta. Cierra una de las dos (o pulsa «Usar esta ventana» arriba).', clase: 'mal' };
     if (e === 'no-disponible') return { txt: 'No disponible en este ordenador (falta la librería). El torneo funciona igual.', clase: 'mal' };
     if (e === 'desconectado') return { txt: 'Sin conexión: no has entrado. Escribe el correo y la contraseña del operador.', clase: '' };
     if (e === 'conectando') return { txt: 'Conectando…', clase: '' };
@@ -134,7 +171,7 @@
       campos.hidden = dentro;
       entrar.hidden = dentro;
       salir.hidden = !dentro;
-      entrar.disabled = e === 'no-disponible';
+      entrar.disabled = e === 'no-disponible' || e === 'detenido';
       casilla.checked = C.espejo.ensayoPermitido();
     };
     return caja2;
@@ -158,6 +195,8 @@
         opcion('Descargar respaldo', 'Todo el torneo en un archivo', C.descargarRespaldo),
         opcion('Restaurar respaldo', 'Seguir desde un archivo descargado', () => archivo.click()),
         opcion('Descargar resumen (CSV)', 'Resultados para abrir en Excel', C.descargarCSV),
+        E.torneo.registro.length ? opcion('Deshacer', 'Volver atrás un resultado, una retirada…', () => C.abrirDeshacer()) : null,
+        E.torneo.parejas.length ? opcion('Corregir un nombre', 'Errata en el nombre que sale en el bar', abrirNombre) : null,
         h('a', { class: 'opcion', href: 'qr.html', target: '_blank', rel: 'noopener', 'data-clave': 'Imprimir QR' },
           h('b', { text: 'Imprimir QR' }), h('span', { text: 'Hoja A4 con el QR para los móviles' })),
         E.modo === 'ensayo' ? opcion('Salir del ensayo', 'Volver al torneo real', () => C.cambiarModo('real'))

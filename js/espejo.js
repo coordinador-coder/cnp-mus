@@ -18,6 +18,7 @@
   };
 
   // estado(): 'no-disponible' | 'desconectado' | 'conectando' | 'conectado' | 'sin-conexion' | 'sin-permiso'
+  //           | 'detenido' (otra ventana de control manda: esta ya no publica nada, ni el latido)
   function crearEspejo() {
     let cliente = null;
     let estado = 'no-disponible';
@@ -32,6 +33,7 @@
     let ultimoIntento = 0;
     let temporizador = null;
     let reloj = null;
+    let detenido = false;
     const oyentes = [];
 
     function poner(nuevo) {
@@ -42,7 +44,7 @@
     const avisarCambio = () => oyentes.forEach((fn) => { try { fn(estado); } catch (e) { /* nada */ } });
 
     // En ensayo no se publica nada (ni el latido) salvo que el operador lo permita.
-    const bloqueado = () => !torneo || (torneo.modo === 'ensayo' && !conEnsayo);
+    const bloqueado = () => detenido || !torneo || (torneo.modo === 'ensayo' && !conEnsayo);
 
     function clasificarError(error) {
       const code = String((error && error.code) || '');
@@ -113,6 +115,7 @@
     }
 
     function alHaberSesion(s) {
+      if (detenido) return;
       const antes = haySesionAuth;
       haySesionAuth = !!s;
       if (!haySesionAuth) { poner('desconectado'); return; }
@@ -163,13 +166,14 @@
     // «Publicar también el ensayo»: para probar con móviles de verdad. Por defecto, apagado.
     function permitirEnsayo(si) {
       conEnsayo = !!si;
-      if (conEnsayo) { cambio = true; if (haySesionAuth && estado !== 'sin-permiso') programar(); }
+      if (conEnsayo && !detenido) { cambio = true; if (haySesionAuth && estado !== 'sin-permiso') programar(); }
       avisarCambio();
     }
 
     // La contraseña la escribe el operador; no se guarda aquí (supabase-js guarda solo la sesión).
     async function entrar(email, contrasena) {
       if (!cliente) return { ok: false, error: 'El espejo no está disponible en este ordenador' };
+      if (detenido) return { ok: false, error: 'Esta ventana ya no publica: usa la otra ventana de control' };
       try {
         let temporizadorEntrar;
         const tiempo = new Promise((resolve) => { temporizadorEntrar = setTimeout(() => resolve(null), limiteEntrar); });
@@ -197,8 +201,18 @@
       alHaberSesion(null);
     }
 
+    // Para siempre (hasta recargar la página): otra ventana de control ha tomado el mando y esta
+    // no puede pisar en los móviles el torneo bueno con el suyo, que ya es viejo.
+    function detener() {
+      detenido = true;
+      clearTimeout(temporizador);
+      clearInterval(reloj);
+      reloj = null;
+      poner('detenido');
+    }
+
     return {
-      iniciar, publicar, entrar, salir, permitirEnsayo,
+      iniciar, publicar, entrar, salir, permitirEnsayo, detener,
       estado: () => estado,
       ultimoOk: () => ultimoOkT,
       ultimoError: () => ultimoErrorTxt,

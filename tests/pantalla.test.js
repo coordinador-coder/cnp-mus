@@ -105,3 +105,15 @@ test('columnasManuales: nombre completo en una columna', () => {
   assert.strictEqual(P.columnasManuales({ completo: true, nombre: 0, apellidos: null, apellido2: null, numero: 0 }).ok, false);
   assert.strictEqual(P.columnasManuales({ completo: true, nombre: null, apellidos: null, apellido2: null, numero: 0 }).ok, false);
 });
+
+test('avisoArranqueVacio: dice desde dónde está abierta la app y dónde buscar el torneo', () => {
+  const web = P.avisoArranqueVacio('https:');
+  assert.match(web, /desde internet/);
+  assert.match(web, /¿Esperabas un torneo en curso\?/);
+  assert.match(web, /Restaurar respaldo/);
+  const archivo = P.avisoArranqueVacio('file:');
+  assert.match(archivo, /archivo del ordenador/);
+  assert.match(archivo, /¿Esperabas un torneo en curso\? Ábrelo desde la app instalada/);
+  assert.match(archivo, /coordinador-coder\.github\.io\/cnp-mus/);
+  assert.match(P.avisoArranqueVacio('http:'), /desde internet|esta dirección/);
+});

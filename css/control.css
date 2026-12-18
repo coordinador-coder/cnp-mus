@@ -264,3 +264,12 @@ input[type=radio] { width: 22px; height: 22px; }
   .btn-pareja { min-height: 84px; }
   .cruces li { flex-direction: column; gap: 0; }
 }
+
+/* Deshacer */
+.lista-deshacer { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; }
+.opcion .perdidas { color: var(--rojo); font-weight: 700; }
+
+/* Torneo real vacío: desde dónde está abierta la app */
+.franja-origen { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 16px; padding: 6px 14px;
+  background: #fff3c4; color: #5c4000; font-weight: 700; }
+.franja-origen button { background: #fff; border: 1px solid #c9a400; border-radius: 8px; padding: 5px 14px; font-weight: 800; color: #5c4000; }

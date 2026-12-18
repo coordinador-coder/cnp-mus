@@ -98,6 +98,21 @@
       return leerHist();
     }
 
+    // Solo añade una copia del torneo al archivo (sin repetirla): no toca el actual ni las instantáneas.
+    // Lo usa «Deshacer» para guardar el estado de ahora antes de volver atrás.
+    function guardarEnArchivo(torneo) {
+      try {
+        if (!esTorneo(torneo)) return { ok: false, error: ERROR_GUARDADO };
+        const archivo = leerArchivo();
+        const texto = JSON.stringify(torneo);
+        if (archivo.some((x) => JSON.stringify(x.torneo) === texto)) return { ok: true };
+        archivo.push({ t: horaInstantanea(torneo), torneo: JSON.parse(texto) });
+        return escribir(CLAVE_ARCHIVO, JSON.stringify(archivo)) ? { ok: true } : { ok: false, error: ERROR_GUARDADO };
+      } catch (e) {
+        return { ok: false, error: ERROR_GUARDADO };
+      }
+    }
+
     // Archiva el torneo dado en `cnp-mus-archivo` y, solo si ya está a salvo allí, quita sus instantáneas
     // del anillo y, si era el torneo actual, la clave actual. Si no se puede archivar no se toca nada.
     // La confirmación escrita (`NUEVO`) la pide la pantalla, no el almacén.
@@ -123,7 +138,7 @@
       }
     }
 
-    return { guardar, cargar, instantaneas, archivar, leerArchivo };
+    return { guardar, cargar, instantaneas, archivar, guardarEnArchivo, leerArchivo };
   }
 
   // El mismo almacenamiento con todas las claves prefijadas: el modo ensayo usa 'ensayo-' y así
